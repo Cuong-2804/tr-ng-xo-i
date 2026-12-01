@@ -1,0 +1,2038 @@
+<div id="xoai-app" style="width:100%;max-width:100%;margin:0;padding:8px;border-radius:14px;font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#064e3b 0%,#047857 45%,#0ea5e9 100%);color:#0f172a;box-sizing:border-box;box-shadow:0 12px 30px rgba(6,78,59,0.28);font-size:15px;">
+
+  <style>
+    #xoai-app button { font-size: 14px; }
+    #xoai-app .char-portrait {
+      object-fit: cover;
+      object-position: 50% 18%;
+    }
+    #xoai-app .xoai-grid-3 {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.95fr) minmax(360px, 1.5fr) minmax(260px, 0.95fr);
+      gap: 14px;
+      align-items: start;
+    }
+    #xoai-app .mobile-bubble-bar {
+      display: none;
+    }
+    #xoai-app .mobile-bubble-popup {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      #xoai-app { padding: 10px; border-radius: 14px; font-size: 16px; }
+      #xoai-app .xoai-grid-3 { grid-template-columns: 1fr; gap: 10px; }
+      #xoai-app .desktop-side-col { display: none !important; }
+      #xoai-app .mobile-bubble-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      #xoai-app .char-bubble-btn {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        padding: 2px;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        background: #fff;
+        overflow: hidden;
+        cursor: pointer;
+        position: relative;
+      }
+      #xoai-app .char-bubble-btn img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: block;
+      }
+      #xoai-app .mobile-bubble-popup {
+        background: rgba(255,255,255,0.97);
+        border: 2px solid #10b981;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      }
+    }
+  </style>
+
+  <!-- THANH THÔNG BÁO -->
+  <div id="top-alert-bar" style="background:rgba(255,255,255,0.97);border-left:7px solid #10b981;border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 12px rgba(0,0,0,0.14);">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:220px;">
+      <span style="font-size:26px;line-height:1;">📢</span>
+      <div id="xoai-log" style="font-size:16px;font-weight:800;color:#065f46;line-height:1.4;">Chào mừng đến Vườn Xoài Đại Chiến! Trồng xoài tốn 1 xu/lần.</div>
+    </div>
+    <span id="stage-time-badge" style="font-size:13px;color:#064e3b;background:#d1fae5;padding:5px 12px;border-radius:999px;font-weight:800;border:1px solid #6ee7b7;">&lt;100 xoài: 10s chín · +20s hỏng</span>
+  </div>
+
+  <!-- BONG BÓNG CHAT MOBILE -->
+  <div id="mobile-bubble-bar" class="mobile-bubble-bar"></div>
+  <div id="mobile-bubble-popup" class="mobile-bubble-popup">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div id="mobile-pop-title" style="font-size:15px;font-weight:800;color:#065f46;"></div>
+      <button id="b-close-bubble" type="button" style="border:0;background:#fee2e2;color:#991b1b;border-radius:8px;padding:3px 9px;font-weight:800;cursor:pointer;">✕</button>
+    </div>
+    <div id="mobile-pop-quote" style="font-size:15px;line-height:1.45;color:#0f172a;font-weight:600;"></div>
+  </div>
+
+  <!-- BỐ CỤC 3 CỘT -->
+  <div class="xoai-grid-3">
+
+    <!-- CÁNH TRÁI -->
+    <div class="desktop-side-col" style="display:flex;flex-direction:column;gap:11px;">
+      <div style="background:linear-gradient(145deg,#eff6ff 0%,#fff7ed 100%);border:2px solid #38bdf8;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <span style="font-size:15px;font-weight:800;color:#0369a1;">💼 Son mex &amp; Chex saien</span>
+          <span style="font-size:12px;font-weight:800;background:#e0f2fe;color:#075985;padding:2px 8px;border-radius:999px;">2 xu/quả</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;">
+          <div style="background:#dbeafe;border:2px solid #2563eb;border-radius:12px;padding:6px;text-align:center;">
+            <img id="img-sonmex" alt="Son mex" class="char-portrait" style="width:58px;height:58px;border-radius:50%;border:2.5px solid #1d4ed8;background:#fff;">
+            <div style="font-size:13.5px;font-weight:800;color:#1e3a8a;margin-top:3px;">Son mex</div>
+            <div style="font-size:11.5px;color:#1d4ed8;font-weight:600;">Xanh biển</div>
+          </div>
+          <div style="background:#ffedd5;border:2px solid #f97316;border-radius:12px;padding:6px;text-align:center;">
+            <img id="img-chexsaien" alt="Chex saien" class="char-portrait" style="width:58px;height:58px;border-radius:50%;border:2.5px solid #ea580c;background:#fff;">
+            <div style="font-size:13.5px;font-weight:800;color:#9a3412;margin-top:3px;">Chex saien</div>
+            <div style="font-size:11.5px;color:#c2410c;font-weight:600;">Cam · Vợ</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;color:#0f172a;font-weight:600;">
+          <div style="font-size:11.5px;font-weight:800;color:#2563eb;margin-bottom:2px;">💬 Thoại thương nhân:</div>
+          <div id="dlg-merchant">"Bán xoài đi, vợ chồng tôi thu mua hết!"</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(145deg,#fdf2f8 0%,#fce7f3 100%);border:2px solid #ec4899;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+          <img id="img-shizukon" alt="Shizukon" class="char-portrait" style="width:58px;height:58px;border-radius:50%;border:2.5px solid #db2777;background:#fff;flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+              <span style="font-size:15px;font-weight:800;color:#9d174d;">Shizukon</span>
+              <span id="shield-badge" style="font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fbcfe8;color:#831843;">🛡️ Chưa thuê</span>
+            </div>
+            <div style="font-size:12px;color:#be185d;margin-top:2px;font-weight:600;">Hồng · Bảo vệ 1 lần (25 xu)</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid #f472b6;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;color:#0f172a;font-weight:600;">
+          <div style="font-size:11.5px;font-weight:800;color:#db2777;margin-bottom:2px;">💬 Thoại Shizukon:</div>
+          <div id="dlg-shizukon">"Thuê tôi trong Túi Thần Kì, tôi giữ vườn cho!"</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(145deg,#fef2f2 0%,#fee2e2 100%);border:2px solid #ef4444;border-radius:16px;padding:11px 12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+          <img id="img-toan" alt="Toàn" class="char-portrait" style="width:50px;height:50px;border-radius:50%;border:2.5px solid #dc2626;background:#fff;flex-shrink:0;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+              <span style="font-size:14.5px;font-weight:800;color:#991b1b;">Toàn</span>
+              <span id="toan-timer-badge" style="font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fecaca;color:#7f1d1d;">⏱️ 05:00</span>
+            </div>
+            <div style="font-size:12px;color:#b91c1c;margin-top:1px;font-weight:600;">Đỏ · Tặng 2 xu mỗi 5 phút</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid #f87171;border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.38;color:#0f172a;font-weight:600;">
+          <div style="font-size:11px;font-weight:800;color:#dc2626;margin-bottom:1px;">💬 Thoại Toàn:</div>
+          <div id="dlg-toan">"Đứng hóng gió cạnh vườn xoài, đủ 5 phút phát 2 xu."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT GIỮA -->
+    <div style="background:linear-gradient(180deg,#f0fdf4 0%,#ecfeff 100%);border:2px solid #34d399;border-radius:16px;padding:14px;box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <input id="player-id" type="text" placeholder="Nhập ID (vd: gaminh01)"
+          style="flex:1;min-width:135px;padding:8px 10px;border:1.5px solid #10b981;border-radius:9px;font-size:14.5px;background:#fff;font-weight:700;">
+        <input id="player-pwd-inline" type="password" placeholder="Mật khẩu (>=4 ký tự)"
+          style="width:165px;padding:8px 10px;border:1.5px solid #3b82f6;border-radius:9px;font-size:14.5px;background:#fff;font-weight:700;">
+        <button id="b-load" type="button" style="padding:8px 12px;border:1.5px solid #0284c7;border-radius:9px;background:#fff;color:#0369a1;cursor:pointer;font-weight:800;">📥 Tải</button>
+        <button id="b-save-cloud" type="button" style="padding:8px 12px;border:0;border-radius:9px;background:linear-gradient(90deg,#059669,#0284c7);color:#fff;cursor:pointer;font-weight:800;">☁️ Lưu</button>
+      </div>
+
+      <div id="xoai-stats" style="background:#fff;padding:10px 12px;border-radius:11px;border:1.5px solid #6ee7b7;font-size:15px;line-height:1.65;margin-bottom:8px;font-weight:600;"></div>
+
+      <!-- BẢNG QUYỀN ADMIN (CHỈ ADMIN ĐĂNG NHẬP MỚI MỞ ĐƯỢC) -->
+      <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:11px;padding:8px 10px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span id="admin-auth-status" style="font-size:12.5px;font-weight:800;color:#991b1b;">🔐 Chế độ Player thường (đã khóa quyền Admin)</span>
+          <button id="b-toggle-admin-panel" type="button" style="padding:4px 9px;border:1px solid #dc2626;border-radius:7px;background:#fff;color:#b91c1c;font-size:12px;font-weight:800;cursor:pointer;">Mở bảng Admin</button>
+        </div>
+
+        <div id="admin-control-panel" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #fca5a5;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
+            <input id="admin-target-id" type="text" placeholder="ID player mục tiêu"
+              style="flex:1;min-width:120px;padding:5px 7px;border:1.5px solid #dc2626;border-radius:7px;font-size:13px;font-weight:700;background:#fff;">
+            <input id="admin-coin-delta" type="number" placeholder="+/- Xu (vd: 100 hoặc -50)"
+              style="width:125px;padding:5px 7px;border:1.5px solid #0284c7;border-radius:7px;font-size:13px;font-weight:700;background:#fff;">
+            <input id="admin-mango-delta" type="number" placeholder="+/- Xoài"
+              style="width:90px;padding:5px 7px;border:1.5px solid #059669;border-radius:7px;font-size:13px;font-weight:700;background:#fff;">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button id="b-admin-add-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#0284c7;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+100 Xu</button>
+            <button id="b-admin-sub-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">-100 Xu</button>
+            <button id="b-admin-clear-pen" type="button" style="padding:5px 8px;border:1px solid #991b1b;border-radius:7px;background:#fff;color:#991b1b;font-size:12px;font-weight:800;cursor:pointer;">Xóa phạt</button>
+            <button id="b-admin-submit" type="button" style="margin-left:auto;padding:5px 11px;border:0;border-radius:7px;background:#059669;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">Gửi lên Sheet</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:12px;align-items:stretch;">
+        <div id="xoai-view" style="position:relative;border-radius:12px;overflow:hidden;border:2px solid #10b981;min-height:185px;background:#d1fae5;"></div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#fefce8;border:1.5px solid #facc15;border-radius:12px;padding:9px 10px;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:14px;font-weight:800;color:#854d0e;display:flex;justify-content:space-between;align-items:center;">
+              <span>🏡 Vườn</span>
+              <span id="yard-count-badge" style="background:#fef08a;color:#713f12;padding:2px 8px;border-radius:999px;font-size:12.5px;">0 trái</span>
+            </div>
+            <div id="yard-mangoes" style="display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:46px;padding:5px 0;"></div>
+          </div>
+
+          <div style="background:#eff6ff;border:1.5px solid #60a5fa;border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:14px;font-weight:800;color:#1e40af;display:flex;justify-content:space-between;align-items:center;">
+              <span>🧪 Phân</span>
+              <span id="fert-count-badge" style="background:#dbeafe;color:#1e3a8a;padding:2px 8px;border-radius:999px;font-size:12.5px;">0 bao</span>
+            </div>
+            <div id="fert-stock-view" style="font-size:13.5px;color:#1e293b;padding-top:4px;font-weight:600;">Sẵn sàng bón.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;">
+        <button id="b-plant" type="button" style="padding:10px 6px;border:0;border-radius:9px;background:linear-gradient(90deg,#16a34a,#059669);color:#fff;font-weight:800;cursor:pointer;">🌱 Trồng (1xu)</button>
+        <button id="b-fert" type="button" style="padding:10px 6px;border:0;border-radius:9px;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-weight:800;cursor:pointer;">🧪 Bón phân</button>
+        <button id="b-harvest" type="button" style="padding:10px 6px;border:0;border-radius:9px;background:linear-gradient(90deg,#ea580c,#d97706);color:#fff;font-weight:800;cursor:pointer;">🧺 Thu hoạch</button>
+      </div>
+
+      <div style="background:#fef9c3;border:1.5px solid #eab308;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:13.5px;font-weight:800;color:#854d0e;">💰 Bán (2xu/quả):</span>
+        <input id="sell-qty-input" type="number" min="1" placeholder="Số quả"
+          style="width:84px;padding:7px 8px;border:1.5px solid #ca8a04;border-radius:8px;font-size:14.5px;font-weight:700;background:#fff;">
+        <button id="b-sell-custom" type="button" style="padding:7px 11px;border:0;border-radius:8px;background:#ca8a04;color:#fff;font-weight:800;cursor:pointer;">Bán số này</button>
+        <button id="b-sell-all" type="button" style="padding:7px 11px;border:0;border-radius:8px;background:#a16207;color:#fff;font-weight:800;cursor:pointer;">Bán hết</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">
+        <button id="b-ad" type="button" style="padding:9px 6px;border:1.5px solid #10b981;border-radius:9px;background:#fff;color:#065f46;cursor:pointer;font-weight:800;">📺 QC (+10s)</button>
+        <button id="b-wheel-toggle" type="button" style="padding:9px 6px;border:1.5px solid #8b5cf6;border-radius:9px;background:#fff;color:#5b21b6;cursor:pointer;font-weight:800;">🎡 Đỏ Đen</button>
+        <button id="b-mine" type="button" style="padding:9px 6px;border:1.5px solid #0284c7;border-radius:9px;background:#fff;color:#075985;cursor:pointer;font-weight:800;">💣 Dò Mìn</button>
+      </div>
+
+      <div id="ad-box" style="display:none;background:#0f172a;color:#f8fafc;border-radius:12px;padding:12px;margin-bottom:10px;border:2px solid #38bdf8;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:14.5px;font-weight:800;">🎵 Quảng cáo — Xem hết mới nhận +10s</span>
+          <span id="ad-timer-text" style="font-size:13.5px;background:#1e293b;padding:3px 9px;border-radius:999px;color:#fbbf24;font-weight:800;">Còn 15s</span>
+        </div>
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;margin-bottom:10px;background:#000;">
+          <iframe id="rickroll-frame" src="" title="Rickroll Ad" allow="autoplay; encrypted-media" allowfullscreen
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="ad-status-note" style="font-size:13.5px;color:#e2e8f0;font-weight:600;">Xem hết đồng hồ để mở khóa.</span>
+          <div style="display:flex;gap:6px;">
+            <button id="b-ad-cancel" type="button" style="padding:7px 11px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:700;">Đóng</button>
+            <button id="b-ad-claim" type="button" disabled style="padding:7px 12px;border:0;border-radius:8px;background:#475569;color:#94a3b8;cursor:not-allowed;font-weight:800;">🔒 Chưa xong</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wheel-box" style="display:none;background:#fff;border:1.5px solid #c4b5fd;border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:14.5px;font-weight:800;color:#4c1d95;">🎡 Đỏ – Đen Xen Kẽ (🟢 Xanh 1%)</span>
+          <span style="font-size:12.5px;color:#334155;font-weight:700;">🟢 x10 · 🔴 x2 · ⚫ mất</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+          <div style="position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;">
+            <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;font-size:18px;line-height:1;">🔻</div>
+            <div id="wheel-disc" style="width:128px;height:128px;border-radius:50%;border:3px solid #1e293b;background:#111827;transition:transform 1.3s cubic-bezier(0.2,0.8,0.2,1);"></div>
+          </div>
+          <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:7px;">
+            <div style="font-size:13.5px;color:#1e293b;font-weight:700;">Nhập số xu cược:</div>
+            <div style="display:flex;gap:6px;">
+              <input id="bet-input" type="number" min="1" value="10" style="width:92px;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14.5px;font-weight:700;">
+              <button id="b-spin" type="button" style="flex:1;padding:7px 10px;border:0;border-radius:8px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;">🎡 Quay</button>
+            </div>
+            <div id="wheel-result" style="font-size:13.5px;font-weight:700;color:#334155;min-height:20px;">Chưa quay lượt nào.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mine-wrap" style="display:block;background:linear-gradient(180deg,#15803d 0%,#166534 100%);border:2px solid #14532d;border-radius:12px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+          <span id="mine-rank-badge" style="font-size:14px;font-weight:800;background:#064e3b;padding:4px 10px;border-radius:8px;border:1px solid #4ade80;">🎯 Cấp: Dễ (10x10) · 0/10 trận/1h</span>
+          <span id="mine-info" style="font-size:13.5px;font-weight:800;">🥭 Cờ: 0 · 🐦 Mìn: 12</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;color:#ecfdf5;margin-bottom:8px;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;">
+          <span id="mine-winrate-text">Tự thăng cấp &amp; reset sau 1h · Max 50% ô</span>
+          <div style="display:flex;gap:6px;">
+            <button id="b-flag" type="button" style="padding:5px 9px;border:0;border-radius:7px;background:#e2e8f0;color:#0f172a;font-weight:800;cursor:pointer;">🥭 Cắm xoài: TẮT</button>
+            <button id="b-mine-reset" type="button" style="padding:5px 10px;border:0;border-radius:7px;background:#fde047;color:#0f172a;font-weight:800;cursor:pointer;">Ván mới (10 xu)</button>
+          </div>
+        </div>
+
+        <div id="mine-scroll" style="max-height:330px;overflow:auto;border-radius:8px;background:#365314;padding:4px;">
+          <div id="mine-grid" style="display:grid;gap:2px;margin:0 auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CÁNH PHẢI -->
+    <div class="desktop-side-col" style="display:flex;flex-direction:column;gap:11px;">
+      <div style="background:linear-gradient(145deg,#ecfeff 0%,#e0f2fe 100%);border:2px solid #06b6d4;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+          <img id="img-bag" alt="Túi thần kì" style="width:54px;height:54px;object-fit:cover;border-radius:14px;border:2px solid #0891b2;background:#fff;flex-shrink:0;">
+          <div>
+            <div style="font-size:15px;font-weight:800;color:#0e7490;">🎒 Túi Thần Kì</div>
+            <div style="font-size:12px;color:#155e75;font-weight:600;">Vật phẩm &amp; bảo bối</div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1.5px solid #bae6fd;border-radius:11px;padding:8px 9px;margin-bottom:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:#0369a1;">🧪 Phân ngẫu nhiên (1–5)</div>
+              <div style="font-size:12px;color:#334155;">Nhận ngẫu nhiên 1–5 phân</div>
+            </div>
+            <button id="b-bag-fert" type="button" style="padding:6px 10px;border:0;border-radius:8px;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;">10 xu</button>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1.5px solid #fbcfe8;border-radius:11px;padding:8px 9px;margin-bottom:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:#be185d;">🛡️ Shizukon bảo vệ</div>
+              <div style="font-size:12px;color:#334155;">Chặn 1 lần trộm (tối đa 1)</div>
+            </div>
+            <button id="b-bag-shield" type="button" style="padding:6px 10px;border:0;border-radius:8px;background:#db2777;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;">25 xu</button>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1.5px solid #fde68a;border-radius:11px;padding:8px 9px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <img id="img-timecloth" alt="Mũ trùm thời gian" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1.5px solid #d97706;background:#fff;flex-shrink:0;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13.5px;font-weight:800;color:#92400e;">🕰️ Mũ trùm thời gian</span>
+                <span id="cloth-count-badge" style="font-size:12px;font-weight:800;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;">0/4</span>
+              </div>
+              <div id="cloth-lost-info" style="font-size:12px;color:#334155;font-weight:600;">Xoài bị trộm: 0 trái</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button id="b-buy-cloth" type="button" style="padding:6px;border:0;border-radius:8px;background:#d97706;color:#fff;font-weight:800;cursor:pointer;">Mua (10 xu)</button>
+            <button id="b-use-cloth" type="button" style="padding:6px;border:1.5px solid #d97706;border-radius:8px;background:#fffbeb;color:#92400e;font-weight:800;cursor:pointer;">Lấy lại xoài</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sobita-card" style="background:linear-gradient(145deg,#fefce8 0%,#fef9c3 100%);border:2px solid #eab308;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);transition:all 0.25s;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+          <img id="img-sobita" alt="Sobita nex" class="char-portrait" style="width:56px;height:56px;border-radius:50%;border:2.5px solid #ca8a04;background:#fff;flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+              <span style="font-size:15px;font-weight:800;color:#854d0e;">Sobita nex</span>
+              <span id="sobita-window-badge" style="font-size:11.5px;font-weight:800;background:#fef08a;color:#713f12;padding:2px 8px;border-radius:999px;">🕵️ Chờ sau 2p</span>
+            </div>
+            <div style="font-size:12px;color:#a16207;margin-top:2px;font-weight:600;">Vàng · Sau 2p online &amp; ≥20 xoài: 25% trộm 50% xoài + 25% xu</div>
+          </div>
+        </div>
+        <div id="sobita-alert-banner" style="display:none;background:#dc2626;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:800;margin-bottom:7px;text-align:center;">
+          ⚠️ CẢNH BÁO: Tao đang rình kho ≥20 xoài, sắp trộm 50% xoài &amp; 25% xu (25%)!
+        </div>
+        <div style="background:#fff;border:1.5px solid #facc15;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;color:#0f172a;font-weight:600;">
+          <div style="font-size:11.5px;font-weight:800;color:#ca8a04;margin-bottom:2px;">💬 Thoại Sobita nex:</div>
+          <div id="dlg-sobita">"Cứ online đủ 2 phút và tích từ 20 xoài đi, tao sắp trộm 50% xoài + 25% xu đây!"</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(145deg,#fffbeb 0%,#ffedd5 100%);border:2px solid #f59e0b;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+          <img id="img-bird" alt="Chim xoài" style="width:56px;height:56px;object-fit:cover;border-radius:50%;border:2.5px solid #ea580c;background:#fff;flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+              <span style="font-size:15px;font-weight:800;color:#9a3412;">Chim Xoài</span>
+              <span style="font-size:11.5px;font-weight:800;background:#fed7aa;color:#7c2d12;padding:2px 8px;border-radius:999px;">💥 Quả mìn</span>
+            </div>
+            <div style="font-size:12px;color:#c2410c;margin-top:2px;font-weight:600;">Vàng cam · Nổ khi trúng mìn</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid #fb923c;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;color:#0f172a;font-weight:600;">
+          <div style="font-size:11.5px;font-weight:800;color:#ea580c;margin-bottom:2px;">💬 Thoại Chim Xoài:</div>
+          <div id="dlg-bird">"Bíp bíp... Đừng dẫm trúng ta nhé!"</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL XÁC THỰC TẢI / LƯU -->
+  <div id="confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;max-width:440px;width:100%;border-radius:16px;padding:20px;border:3px solid #dc2626;box-shadow:0 20px 40px rgba(0,0,0,0.38);text-align:center;">
+      <div style="font-size:64px;font-weight:900;color:#dc2626;line-height:1;margin-bottom:8px;">❗</div>
+      <div id="confirm-title" style="font-size:20px;font-weight:900;color:#0f172a;margin-bottom:8px;">XÁC NHẬN THAO TÁC</div>
+      <div style="background:#fef2f2;border:2px solid #ef4444;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:17px;font-weight:900;color:#b91c1c;">
+          ❗ HÀNH ĐỘNG NÀY KHÔNG THỂ HOÀN TÁC ❗
+        </div>
+        <div id="confirm-desc" style="font-size:14px;color:#7f1d1d;margin-top:6px;line-height:1.45;font-weight:600;"></div>
+      </div>
+
+      <div id="dev-pwd-box" style="display:none;background:#eff6ff;border:2px solid #2563eb;border-radius:10px;padding:10px 12px;margin-bottom:12px;text-align:left;">
+        <label for="dev-pwd-input" style="display:block;font-size:13.5px;font-weight:800;color:#1e3a8a;margin-bottom:6px;">
+          🔐 Nhập mật khẩu xác thực:
+        </label>
+        <input id="dev-pwd-input" type="password" placeholder="Nhập mật khẩu..."
+          style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #3b82f6;border-radius:8px;font-size:15px;font-weight:700;background:#fff;">
+        <div id="dev-pwd-err" style="display:none;color:#dc2626;font-size:13px;font-weight:800;margin-top:5px;">
+          ❌ Sai mật khẩu xác thực!
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button id="b-confirm-cancel" type="button" style="padding:11px;border:1.5px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#334155;font-weight:800;font-size:15px;cursor:pointer;">Hủy bỏ</button>
+        <button id="b-confirm-ok" type="button" style="padding:11px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:900;font-size:15px;cursor:pointer;">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BAN CHEAT -->
+  <div id="ban-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.84);z-index:10000;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;max-width:480px;width:100%;border-radius:18px;padding:22px;border:3px solid #dc2626;box-shadow:0 24px 48px rgba(0,0,0,0.45);">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:52px;line-height:1;">🚫</div>
+        <div style="font-size:21px;font-weight:900;color:#b91c1c;margin-top:6px;">TÀI KHOẢN ĐÃ BỊ BAN DO CHEAT</div>
+      </div>
+
+      <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.5;color:#7f1d1d;font-weight:600;">
+        <div><b>ID bị ban:</b> <span id="ban-modal-id" style="color:#991b1b;font-weight:900;">---</span></div>
+        <div style="margin-top:4px;"><b>Lý do:</b> <span id="ban-modal-reason">Phát hiện can thiệp/tăng chỉ số bất thường.</span></div>
+      </div>
+
+      <div style="background:#eff6ff;border:1.5px solid #60a5fa;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.5;color:#1e3a8a;font-weight:600;">
+        <div style="font-weight:800;margin-bottom:4px;">📩 Liên hệ Dev để được xem xét gỡ ban:</div>
+        <div>Vui lòng gửi email tới <b>phamcuong280429@gmail.com</b> kèm <b>ID tài khoản</b> và mô tả chi tiết để Dev kiểm tra, xem xét gỡ ban.</div>
+      </div>
+
+      <button id="b-ban-close" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#b91c1c;color:#fff;font-weight:900;font-size:15px;cursor:pointer;">Đã hiểu</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const DEV_ACCOUNT_CONFIG = {
+    id: "Cdev",
+    password: atob("MzMzNg==")
+  };
+
+  const MANUAL_BANNED_IDS = [];
+  const DEV_CONTACT_EMAIL = "phamcuong280429@gmail.com";
+  const BANNED_STORAGE_KEY = "xoai_banned_ids_v1";
+  const MAX_MANGO_PER_SEC = 100;
+  let lastAuditAt = Date.now();
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVeeoCzfslAePp10vmKXIYFv3-Ev06440aCzCM1OfxhTz7f4IsJG_Cz93_LtfM5qibyg/exec";
+
+  (function blockQuickDevtools() {
+    document.addEventListener("contextmenu", function (e) {
+      if (e.target && e.target.closest && e.target.closest("#xoai-app")) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      const key = (e.key || "").toUpperCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      const isF12 = e.keyCode === 123 || key === "F12";
+      const isInspectCombo = ctrlOrMeta && e.shiftKey && (key === "I" || key === "J" || key === "C");
+      const isViewSource = ctrlOrMeta && key === "U";
+
+      if (isF12 || isInspectCombo || isViewSource) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, true);
+  })();
+
+  function normalizeId(id) {
+    return String(id || "").trim().toLowerCase();
+  }
+
+  function isDevAccount(id) {
+    return normalizeId(id) === normalizeId(DEV_ACCOUNT_CONFIG.id);
+  }
+
+  function loadBannedMap() {
+    try {
+      const raw = window.localStorage.getItem(BANNED_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveBannedMap(mapObj) {
+    try {
+      window.localStorage.setItem(BANNED_STORAGE_KEY, JSON.stringify(mapObj));
+    } catch (_) {}
+  }
+
+  function getBanInfo(id) {
+    const clean = String(id || "").trim();
+    const norm = normalizeId(clean);
+    if (!norm || isDevAccount(clean)) return null;
+
+    if (MANUAL_BANNED_IDS.some(function (b) { return normalizeId(b) === norm; })) {
+      return { id: clean, reason: "ID nằm trong danh sách cấm của quản trị viên." };
+    }
+
+    const map = loadBannedMap();
+    if (map[norm]) {
+      return {
+        id: map[norm].id || clean,
+        reason: map[norm].reason || "Phát hiện gian lận chỉ số trong game."
+      };
+    }
+    return null;
+  }
+
+  function showBanNotice(banInfo) {
+    const modal = document.getElementById("ban-modal");
+    const idEl = document.getElementById("ban-modal-id");
+    const reasonEl = document.getElementById("ban-modal-reason");
+    if (idEl) idEl.textContent = banInfo.id;
+    if (reasonEl) reasonEl.textContent = banInfo.reason;
+    if (modal) modal.style.display = "flex";
+    log('🚫 ID "' + banInfo.id + '" đã bị ban (' + banInfo.reason + '). Liên hệ Dev qua ' + DEV_CONTACT_EMAIL + ".", "err");
+  }
+
+  document.getElementById("b-ban-close").onclick = function () {
+    const modal = document.getElementById("ban-modal");
+    if (modal) modal.style.display = "none";
+  };
+
+  function banPlayerForCheat(id, reason) {
+    const clean = String(id || "").trim() || "default_player";
+    const norm = normalizeId(clean);
+    if (isDevAccount(clean)) return false;
+
+    const map = loadBannedMap();
+    map[norm] = { id: clean, reason: reason, bannedAt: new Date().toISOString() };
+    saveBannedMap(map);
+
+    try { window.localStorage.removeItem("xoai_v10_" + norm); } catch (_) {}
+    showBanNotice({ id: clean, reason: reason });
+    return true;
+  }
+
+  function gdImg(id) {
+    return "https://lh3.googleusercontent.com/d/" + id;
+  }
+
+  const ASSETS = {
+    sonMex: gdImg("1cXWcIpwSK1eB0FfybR_1xy9qgEg0ZOTn"),
+    chexSaien: gdImg("1lp8MpwO2i9slp5oTzx9uM9AyIEfV9nEm"),
+    sobitaNex: gdImg("18xCqXV6OKmIPPqHqASeQum6w7rvgOvCm"),
+    shizukon: gdImg("1BC5AWesL6zpZw5qwFbYH2zMtUjwClQ4m"),
+    toan: gdImg("1yAKxisspjugnzvylWcC1sU0OOmzzWF79"),
+    chimXoai: gdImg("122KZ5h8aS8qEoInWO8qRoHHQ3K58XQGw"),
+    mangoRipe: gdImg("1P37t9N934qB3G09vmWzSnsc2ptbt_r5B"),
+    mangoGrowing: gdImg("15WQ9d7bM7verNyEkgYsDbtYbVGoNQmZt"),
+    timeCloth: gdImg("1GrrNEaWrbWei2dbJTJwNKygv2tFGWWOg"),
+    magicBag: gdImg("1fiprBuMqCHspGC3wjJqJDw7oK33JTkUY"),
+    emptySoil: "https://www.asfoundationrepair.com/wp-content/uploads/2024/05/Clay-soil.webp",
+    rottenIcon: "☠️"
+  };
+
+  const imgMap = {
+    "img-sonmex": ASSETS.sonMex,
+    "img-chexsaien": ASSETS.chexSaien,
+    "img-shizukon": ASSETS.shizukon,
+    "img-toan": ASSETS.toan,
+    "img-bag": ASSETS.magicBag,
+    "img-timecloth": ASSETS.timeCloth,
+    "img-sobita": ASSETS.sobitaNex,
+    "img-bird": ASSETS.chimXoai
+  };
+  Object.keys(imgMap).forEach(function (elId) {
+    const el = document.getElementById(elId);
+    if (el) el.src = imgMap[elId];
+  });
+
+  const DIALOGUES = {
+    bird: [
+      function (name) { return "Con chim bay bay, " + name + " gay gay"; },
+      function () { return "Em là người xứ Nhật Bản ư? Vì em thật bùng nổ"; }
+    ],
+    merchant: [
+      "Ai rồi cũng thành nô lệ của tư bản",
+      "Đội vợ lên đầu là trường sinh bất tử"
+    ],
+    sobita: [
+      "Tối đi ngủ nhớ khoá cưả. Tao cạy cưả đấy",
+      "Lòng tôi đau đớn khi nhận ra tôi là gay"
+    ],
+    shizukon: [
+      "Mày trói chồng bà đi, bà cho mày xem",
+      "Bố mày nhịn mày lâu lắm rồi đấy nhá"
+    ],
+    toan: [
+      "Kiêu ngạo là đặc quyền của kẻ mạnh",
+      "Năm tao 17 tuổi, cả làng phải giấu hết trâu."
+    ]
+  };
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function setDialogue(elId, text) {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = '"' + text + '"';
+  }
+
+  const PLANT_COST = 1;
+  const ROT_AFTER_SEC = 20;
+  const SELL_PRICE_PER_MANGO = 2;
+  const BASE_ACTION_COST = 10;
+  const PENALTY_STEP_COST = 2;
+  const SHIELD_COST = 25;
+  const MAX_TIME_CLOTHS = 4;
+  const MINE_WIN_FERT = 10;
+  const AD_REQUIRED_SEC = 15;
+  const RICKROLL_EMBED_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0";
+  const TOAN_INTERVAL_MS = 5 * 60 * 1000;
+  const ONE_HOUR_MS = 60 * 60 * 1000;
+
+  const SOBITA_WAIT_AFTER_ONLINE_MS = 2 * 60 * 1000;
+  const SOBITA_MIN_MANGOES = 20;
+  const SOBITA_CHECK_INTERVAL_MS = 10 * 1000;
+  const SOBITA_STEAL_CHANCE = 0.25;
+  const SOBITA_COIN_STEAL_RATE = 0.25;
+
+  let playerOnlineAt = Date.now();
+  let lastSobitaCheckAt = 0;
+  let sobitaWarningShown = false;
+
+  function resetOnlineWindow() {
+    playerOnlineAt = Date.now();
+    lastSobitaCheckAt = 0;
+    sobitaWarningShown = false;
+  }
+
+  function getPenaltyCapByMangoes(mangoes) {
+    const m = Math.max(0, Number(mangoes) || 0);
+    if (m >= 500) return Infinity;
+    if (m >= 100) return 10;
+    return 4;
+  }
+
+  function getPenaltyCapLabel(mangoes) {
+    const m = Math.max(0, Number(mangoes) || 0);
+    if (m >= 500) return "∞ (mỗi quả +1)";
+    if (m >= 100) return "10";
+    return "4";
+  }
+
+  function clampPenaltyByMangoes(penaltyStacks, mangoes) {
+    const raw = Math.max(0, Math.floor(Number(penaltyStacks) || 0));
+    const cap = getPenaltyCapByMangoes(mangoes);
+    return Number.isFinite(cap) ? Math.min(cap, raw) : raw;
+  }
+
+  const initState = {
+    playerId: "default_player",
+    status: "empty",
+    plantedAt: null,
+    plantedGrowSec: 10,
+    bonusSec: 0,
+    quality: 1,
+    fert: 1,
+    mangoes: 0,
+    rottenCount: 0,
+    harvestedCount: 0,
+    penaltyStacks: 0,
+    rotPenalizedForCrop: false,
+    coins: 20,
+    hasShizukonShield: false,
+    timeCloths: 0,
+    lastStolenMangoes: 0,
+    lastToanRewardAt: Date.now(),
+    lastAdminAdjustAt: 0,
+    mineWins: 0,
+    mineGames: 0,
+    mineMatchTimestamps: []
+  };
+
+  let mem = Object.assign({}, initState);
+
+  function keyOf(id) {
+    const clean = normalizeId(id) || "default_player";
+    return "xoai_v10_" + clean;
+  }
+
+  function applyDevAccountIfNeeded(stateObj) {
+    if (isDevAccount(stateObj.playerId)) {
+      stateObj.coins = 100000000;
+      stateObj.mangoes = 100000000;
+    }
+    stateObj.penaltyStacks = clampPenaltyByMangoes(stateObj.penaltyStacks, stateObj.mangoes);
+    return stateObj;
+  }
+
+  function auditStateForCheat(stateObj, prevStateObj) {
+    const now = Date.now();
+    const dtSec = Math.max(0.2, (now - lastAuditAt) / 1000);
+    lastAuditAt = now;
+
+    if (!stateObj) return null;
+    const id = String(stateObj.playerId || "").trim() || "default_player";
+    if (isDevAccount(id)) return null;
+
+    const coins = Number(stateObj.coins);
+    const mangoes = Number(stateObj.mangoes);
+    const fert = Number(stateObj.fert);
+    const cloths = Number(stateObj.timeCloths || 0);
+
+    if (!Number.isFinite(coins) || !Number.isFinite(mangoes) || !Number.isFinite(fert)) {
+      return "Dữ liệu xu/xoài/phân không hợp lệ.";
+    }
+    if (coins < 0 || mangoes < 0 || fert < 0) {
+      return "Phát hiện chỉ số âm bất thường.";
+    }
+    if (cloths > MAX_TIME_CLOTHS) {
+      return "Phát hiện mũ trùm thời gian vượt quá giới hạn " + MAX_TIME_CLOTHS + ".";
+    }
+
+    const adminRecent = stateObj.lastAdminAdjustAt && (now - Number(stateObj.lastAdminAdjustAt)) < 60000;
+    if (!adminRecent && prevStateObj && normalizeId(prevStateObj.playerId) === normalizeId(id)) {
+      const prevMangoes = Number(prevStateObj.mangoes) || 0;
+      const mangoGain = mangoes - prevMangoes;
+      if (mangoGain > 0 && (mangoGain / dtSec) > MAX_MANGO_PER_SEC) {
+        return "Xoài tăng +" + mangoGain + " trong " + dtSec.toFixed(1) + "s (vượt quá " + MAX_MANGO_PER_SEC + " xoài/giây).";
+      }
+    }
+    return null;
+  }
+
+  function loadLocal(id) {
+    const clean = String(id || mem.playerId || "default_player").trim() || "default_player";
+    try {
+      const raw = window.localStorage.getItem(keyOf(clean));
+      const merged = Object.assign({}, initState, raw ? JSON.parse(raw) : {}, { playerId: clean });
+      if (!merged.lastToanRewardAt) merged.lastToanRewardAt = Date.now();
+      if (!Array.isArray(merged.mineMatchTimestamps)) merged.mineMatchTimestamps = [];
+      return applyDevAccountIfNeeded(merged);
+    } catch (_) {
+      return applyDevAccountIfNeeded(Object.assign({}, mem, { playerId: clean }));
+    }
+  }
+
+  function saveLocal() {
+    try {
+      window.localStorage.setItem(keyOf(mem.playerId), JSON.stringify(mem));
+    } catch (_) {}
+  }
+
+  let s = loadLocal();
+  mem = Object.assign({}, s);
+
+  function log(msg, type) {
+    const el = document.getElementById("xoai-log");
+    const bar = document.getElementById("top-alert-bar");
+    if (!el) return;
+    if (type === "err") {
+      el.style.color = "#b91c1c";
+      if (bar) bar.style.borderLeftColor = "#ef4444";
+    } else if (type === "warn") {
+      el.style.color = "#92400e";
+      if (bar) bar.style.borderLeftColor = "#f59e0b";
+    } else {
+      el.style.color = "#065f46";
+      if (bar) bar.style.borderLeftColor = "#10b981";
+    }
+    el.textContent = msg;
+  }
+
+  function guardCurrentPlayerNotBanned() {
+    const banInfo = getBanInfo(s.playerId);
+    if (banInfo) {
+      showBanNotice(banInfo);
+      return true;
+    }
+    return false;
+  }
+
+  function pruneAndGetHourlyMatches() {
+    const now = Date.now();
+    const list = Array.isArray(s.mineMatchTimestamps) ? s.mineMatchTimestamps : [];
+    const fresh = list.filter(function (ts) { return (now - Number(ts)) < ONE_HOUR_MS; });
+    s.mineMatchTimestamps = fresh;
+    return fresh.length;
+  }
+
+  function getAutoDifficultyKey(hourlyCount) {
+    if (hourlyCount > 20) return "hard";
+    if (hourlyCount > 10) return "medium";
+    return "easy";
+  }
+
+  function getGrowSecByMangoes(mangoes) {
+    const m = Math.max(0, Number(mangoes) || 0);
+    if (m >= 500) return 180;
+    if (m >= 100) return 60;
+    return 10;
+  }
+
+  function getStageLabelByMangoes(mangoes) {
+    const m = Math.max(0, Number(mangoes) || 0);
+    if (m >= 500) return "≥500 xoài: 3p chín";
+    if (m >= 100) return "100–499 xoài: 1p chín";
+    return "<100 xoài: 10s chín";
+  }
+
+  function getCurrentActionCost() {
+    const stacks = Math.max(0, Number(s.penaltyStacks) || 0);
+    return BASE_ACTION_COST + stacks * PENALTY_STEP_COST;
+  }
+
+  function getTimeClothPrice() {
+    const lost = Math.max(0, Number(s.lastStolenMangoes) || 0);
+    return 10 + Math.floor(lost / 2) * 2;
+  }
+
+  function elapsedSec(now) {
+    if (!s.plantedAt) return 0;
+    const t = now || Date.now();
+    const real = (t - s.plantedAt) / 1000;
+    const mult = 1 + (s.quality - 1) * 0.2;
+    return Math.max(0, real * mult + s.bonusSec);
+  }
+
+  function applyRotPenaltyIfNeeded() {
+    if (s.rotPenalizedForCrop) return false;
+    s.rotPenalizedForCrop = true;
+    s.rottenCount = (Number(s.rottenCount) || 0) + 1;
+
+    const currentMangoes = Math.max(0, Number(s.mangoes) || 0);
+    const cap = getPenaltyCapByMangoes(currentMangoes);
+    const prevStacks = clampPenaltyByMangoes(s.penaltyStacks, currentMangoes);
+    const nextStacks = Number.isFinite(cap) ? Math.min(cap, prevStacks + 1) : prevStacks + 1;
+
+    s.quality = Math.max(1, s.quality - 1);
+    s.penaltyStacks = nextStacks;
+    return nextStacks > prevStacks;
+  }
+
+  function syncGrow() {
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+
+    if (s.status === "growing" || s.status === "ripe") {
+      const growSec = s.plantedGrowSec || getGrowSecByMangoes(s.mangoes);
+      const e = elapsedSec();
+      if (e >= growSec + ROT_AFTER_SEC) {
+        const hadRottenBefore = s.status === "rotten";
+        s.status = "rotten";
+        if (!hadRottenBefore && !s.rotPenalizedForCrop) {
+          applyRotPenaltyIfNeeded();
+          log(
+            "☠️ Xoài bị hỏng (tổng hỏng: " + s.rottenCount + ")! Phạt hiện tại: " +
+            s.penaltyStacks + "/" + getPenaltyCapLabel(s.mangoes) + " nấc · giá thao tác: " + getCurrentActionCost() + " xu.",
+            "err"
+          );
+        }
+      } else if (e >= growSec) {
+        s.status = "ripe";
+      }
+    }
+  }
+
+  function updateSobitaVisualStatus(isActiveDanger) {
+    const badge = document.getElementById("sobita-window-badge");
+    const banner = document.getElementById("sobita-alert-banner");
+    const card = document.getElementById("sobita-card");
+    const elapsedOnlineMs = Date.now() - playerOnlineAt;
+
+    if (elapsedOnlineMs < SOBITA_WAIT_AFTER_ONLINE_MS) {
+      const remSec = Math.max(0, Math.ceil((SOBITA_WAIT_AFTER_ONLINE_MS - elapsedOnlineMs) / 1000));
+      const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+      const ss = String(remSec % 60).padStart(2, "0");
+      if (badge) {
+        badge.textContent = "🕵️ Rình sau " + mm + ":" + ss;
+        badge.style.background = "#e2e8f0";
+        badge.style.color = "#475569";
+      }
+      if (banner) banner.style.display = "none";
+      if (card) card.style.borderColor = "#eab308";
+      return;
+    }
+
+    if (isActiveDanger) {
+      if (badge) {
+        badge.textContent = "⚠️ SẮP TRỘM (25%)";
+        badge.style.background = "#dc2626";
+        badge.style.color = "#fff";
+      }
+      if (banner) banner.style.display = "block";
+      if (card) card.style.borderColor = "#dc2626";
+    } else {
+      if (badge) {
+        badge.textContent = "🕵️ Chờ ≥20 xoài";
+        badge.style.background = "#fef08a";
+        badge.style.color = "#713f12";
+      }
+      if (banner) banner.style.display = "none";
+      if (card) card.style.borderColor = "#eab308";
+    }
+  }
+
+  function syncSobitaRandomTheft() {
+    const now = Date.now();
+    const isDanger = (now - playerOnlineAt) >= SOBITA_WAIT_AFTER_ONLINE_MS && s.mangoes >= SOBITA_MIN_MANGOES;
+    updateSobitaVisualStatus(isDanger);
+
+    if (!isDanger) {
+      sobitaWarningShown = false;
+      return;
+    }
+
+    if (!sobitaWarningShown) {
+      sobitaWarningShown = true;
+      setDialogue("dlg-sobita", "Hết 2 phút rồi mà kho mày có " + s.mangoes + " xoài kìa... Tao sắp trộm 50% xoài & 25% xu đấy (25%)!");
+      if (activeMobileCharId === "sobita") {
+        const popQuote = document.getElementById("mobile-pop-quote");
+        if (popQuote) popQuote.textContent = document.getElementById("dlg-sobita").textContent;
+      }
+    }
+
+    if (now - lastSobitaCheckAt < SOBITA_CHECK_INTERVAL_MS) return;
+    lastSobitaCheckAt = now;
+    if (Math.random() >= SOBITA_STEAL_CHANCE) return;
+
+    if (s.hasShizukonShield) {
+      s.hasShizukonShield = false;
+      const line = pickRandom(DIALOGUES.shizukon);
+      setDialogue("dlg-shizukon", line);
+      setDialogue("dlg-sobita", "Hừ! Con nhỏ Shizukon cản đường tao rồi!");
+      log("🛡️ Shizukon đã chặn đứng Sobita nex trộm xoài & xu! \"" + line + "\"");
+      saveSheet();
+      return;
+    }
+
+    const stolenMangoes = Math.max(1, Math.floor(s.mangoes * 0.5));
+    const stolenCoins = Math.floor(s.coins * SOBITA_COIN_STEAL_RATE);
+    s.mangoes -= stolenMangoes;
+    s.coins -= stolenCoins;
+    s.lastStolenMangoes = stolenMangoes;
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+
+    const line = pickRandom(DIALOGUES.sobita);
+    setDialogue("dlg-sobita", line);
+    log("🕵️ Sobita nex cuỗm " + stolenMangoes + " xoài (50%)" + (stolenCoins > 0 ? " + " + stolenCoins + " xu (25%)" : "") + "! \"" + line + "\"", "err");
+    saveSheet();
+  }
+
+  function syncToanCompanion() {
+    const now = Date.now();
+    if (!s.lastToanRewardAt) s.lastToanRewardAt = now;
+    const diff = now - s.lastToanRewardAt;
+    const badge = document.getElementById("toan-timer-badge");
+
+    if (diff >= TOAN_INTERVAL_MS) {
+      const cycles = Math.floor(diff / TOAN_INTERVAL_MS);
+      const gain = cycles * 2;
+      s.coins += gain;
+      s.lastToanRewardAt += cycles * TOAN_INTERVAL_MS;
+      const line = pickRandom(DIALOGUES.toan);
+      setDialogue("dlg-toan", line);
+      log("🧧 Toàn phát +" + gain + " xu (mỗi 5 phút)! \"" + line + "\"");
+      saveSheet();
+    } else if (badge) {
+      const remSec = Math.max(0, Math.ceil((TOAN_INTERVAL_MS - diff) / 1000));
+      badge.textContent = "⏱️ " + String(Math.floor(remSec / 60)).padStart(2, "0") + ":" + String(remSec % 60).padStart(2, "0");
+    }
+  }
+
+  const MOBILE_CHARS = [
+    { id: "merchant", name: "Son mex & Chex saien", img: ASSETS.sonMex, border: "#2563eb", getQuote: function () { return document.getElementById("dlg-merchant").textContent; } },
+    { id: "shizukon", name: "Shizukon", img: ASSETS.shizukon, border: "#db2777", getQuote: function () { return document.getElementById("dlg-shizukon").textContent; } },
+    { id: "toan", name: "Toàn", img: ASSETS.toan, border: "#dc2626", getQuote: function () { return document.getElementById("dlg-toan").textContent; } },
+    { id: "sobita", name: "Sobita nex", img: ASSETS.sobitaNex, border: "#ca8a04", getQuote: function () { return document.getElementById("dlg-sobita").textContent; } },
+    { id: "bird", name: "Chim Xoài", img: ASSETS.chimXoai, border: "#ea580c", getQuote: function () { return document.getElementById("dlg-bird").textContent; } }
+  ];
+
+  let activeMobileCharId = null;
+
+  function renderMobileBubbles() {
+    const bar = document.getElementById("mobile-bubble-bar");
+    const popup = document.getElementById("mobile-bubble-popup");
+    const popTitle = document.getElementById("mobile-pop-title");
+    const popQuote = document.getElementById("mobile-pop-quote");
+    if (!bar || !popup) return;
+
+    bar.innerHTML = "";
+    MOBILE_CHARS.forEach(function (ch) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "char-bubble-btn";
+      btn.style.borderColor = ch.border;
+      btn.title = ch.name;
+      const portraitClass = ch.id === "bird" ? "" : ' class="char-portrait"';
+      btn.innerHTML = '<img src="' + ch.img + '" alt="' + ch.name + '"' + portraitClass + '>';
+      btn.onclick = function () {
+        if (activeMobileCharId === ch.id) {
+          activeMobileCharId = null;
+          popup.style.display = "none";
+        } else {
+          activeMobileCharId = ch.id;
+          if (popTitle) { popTitle.textContent = "💬 " + ch.name; popTitle.style.color = ch.border; }
+          if (popQuote) popQuote.textContent = ch.getQuote();
+          popup.style.display = "block";
+        }
+      };
+      bar.appendChild(btn);
+    });
+  }
+
+  document.getElementById("b-close-bubble").onclick = function () {
+    activeMobileCharId = null;
+    document.getElementById("mobile-bubble-popup").style.display = "none";
+  };
+
+  function fullPlotHtml(src, alt, captionHtml) {
+    return (
+      '<img src="' + src + '" alt="' + alt + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">' +
+      '<div style="position:relative;z-index:1;height:100%;min-height:185px;display:flex;align-items:flex-end;justify-content:center;padding:10px;box-sizing:border-box;background:linear-gradient(to top,rgba(6,78,59,0.78),rgba(6,78,59,0.06));">' +
+      '<div style="background:rgba(255,255,255,0.95);color:#0f172a;padding:7px 11px;border-radius:9px;font-size:14px;text-align:center;font-weight:700;">' + captionHtml + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderSidePanels() {
+    const badge = document.getElementById("yard-count-badge");
+    const box = document.getElementById("yard-mangoes");
+    if (badge && box) {
+      badge.textContent = Number(s.mangoes).toLocaleString("vi-VN") + " trái";
+      if (s.mangoes <= 0) {
+        box.innerHTML = '<span style="font-size:13px;color:#64748b;font-weight:600;">Chưa có xoài.</span>';
+      } else {
+        const showLimit = Math.min(s.mangoes, 14);
+        let icons = "";
+        for (let i = 0; i < showLimit; i++) {
+          icons += '<img src="' + ASSETS.mangoRipe + '" alt="Xoài" style="width:26px;height:26px;object-fit:cover;border-radius:50%;border:1.5px solid #eab308;">';
+        }
+        if (s.mangoes > showLimit) {
+          icons += '<span style="font-size:13px;font-weight:800;color:#854d0e;align-self:center;">+' + (s.mangoes - showLimit).toLocaleString("vi-VN") + "</span>";
+        }
+        box.innerHTML = icons;
+      }
+    }
+
+    const fertBadge = document.getElementById("fert-count-badge");
+    const fertView = document.getElementById("fert-stock-view");
+    if (fertBadge && fertView) {
+      fertBadge.textContent = s.fert + " bao";
+      if (s.fert <= 0) {
+        fertView.innerHTML = '<span style="color:#b91c1c;font-weight:700;">Hết phân — mở Túi Thần Kì.</span>';
+      } else {
+        const dots = Math.min(s.fert, 8);
+        let jars = "";
+        for (let i = 0; i < dots; i++) jars += "🧪";
+        if (s.fert > dots) jars += " <b>+" + (s.fert - dots) + "</b>";
+        fertView.innerHTML = '<div style="font-size:18px;line-height:1.2;">' + jars + "</div>";
+      }
+    }
+
+    const shieldBadge = document.getElementById("shield-badge");
+    if (shieldBadge) {
+      if (s.hasShizukonShield) {
+        shieldBadge.textContent = "🛡️ Đang giữ vườn";
+        shieldBadge.style.background = "#16a34a";
+        shieldBadge.style.color = "#fff";
+      } else {
+        shieldBadge.textContent = "🛡️ Chưa thuê";
+        shieldBadge.style.background = "#fbcfe8";
+        shieldBadge.style.color = "#831843";
+      }
+    }
+
+    const clothBadge = document.getElementById("cloth-count-badge");
+    const clothLost = document.getElementById("cloth-lost-info");
+    const buyClothBtn = document.getElementById("b-buy-cloth");
+    if (clothBadge) clothBadge.textContent = (s.timeCloths || 0) + "/" + MAX_TIME_CLOTHS;
+    if (clothLost) clothLost.textContent = "Xoài bị trộm: " + (s.lastStolenMangoes || 0) + " trái";
+    if (buyClothBtn) buyClothBtn.textContent = "Mua (" + getTimeClothPrice() + " xu)";
+  }
+
+  function render() {
+    const cheatReason = auditStateForCheat(s, mem);
+    if (cheatReason) {
+      banPlayerForCheat(s.playerId, cheatReason);
+      s = Object.assign({}, initState, { playerId: "default_player" });
+      mem = Object.assign({}, s);
+    }
+
+    syncGrow();
+    syncToanCompanion();
+    syncSobitaRandomTheft();
+    mem = Object.assign({}, s);
+    saveLocal();
+
+    const cost = getCurrentActionCost();
+    const growSec = s.plantedGrowSec || getGrowSecByMangoes(s.mangoes);
+
+    const stageBadge = document.getElementById("stage-time-badge");
+    if (stageBadge) stageBadge.textContent = getStageLabelByMangoes(s.mangoes) + " · +20s hỏng";
+
+    const mineBtn = document.getElementById("b-mine");
+    if (mineBtn) mineBtn.textContent = "💣 Mìn (" + cost + "xu)";
+
+    const mineResetBtn = document.getElementById("b-mine-reset");
+    if (mineResetBtn) mineResetBtn.textContent = "Ván mới (" + cost + " xu)";
+
+    const bagFertBtn = document.getElementById("b-bag-fert");
+    if (bagFertBtn) bagFertBtn.textContent = cost + " xu";
+
+    const statsEl = document.getElementById("xoai-stats");
+    const viewEl = document.getElementById("xoai-view");
+    if (!statsEl || !viewEl) return;
+
+    const e = elapsedSec();
+    const pct = s.status === "empty" ? 0 : Math.min(100, Math.round((e / growSec) * 100));
+
+    statsEl.innerHTML =
+      "👤 <b>" + s.playerId + (isDevAccount(s.playerId) ? " [DEV]" : "") + "</b> | 🥭 <b>" + Number(s.mangoes).toLocaleString("vi-VN") + "</b> | 💰 <b>" + Number(s.coins).toLocaleString("vi-VN") + " xu</b><br>" +
+      "🧪 <b>" + s.fert + " phân</b> | ⭐ <b>Lv." + s.quality + "</b> | ☠️ <b>" + (s.rottenCount || 0) + " hư</b> | ⚠️ Phạt: <b>" + s.penaltyStacks + "/" + getPenaltyCapLabel(s.mangoes) + "</b>";
+
+    if (s.status === "empty") {
+      viewEl.innerHTML = fullPlotHtml(ASSETS.emptySoil, "Đất trống", "Đất trống · Trồng tốn <b>1 xu</b> (" + getGrowSecByMangoes(s.mangoes) + "s chín)");
+    } else if (s.status === "growing") {
+      viewEl.innerHTML = fullPlotHtml(ASSETS.mangoGrowing, "Đang chín", "Đang chín: <b>" + pct + "%</b> (~" + Math.max(0, Math.ceil(growSec - e)) + "s / " + growSec + "s)");
+    } else if (s.status === "ripe") {
+      viewEl.innerHTML = fullPlotHtml(ASSETS.mangoRipe, "Xoài chín", "<b>Xoài chín!</b> Còn <b>" + Math.max(0, Math.ceil((growSec + ROT_AFTER_SEC) - e)) + "s</b> hỏng");
+    } else {
+      viewEl.innerHTML =
+        '<div style="height:100%;min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-sizing:border-box;background:#fef2f2;">' +
+        '<div style="font-size:50px;line-height:1;">' + ASSETS.rottenIcon + "</div>" +
+        '<div style="font-size:14.5px;color:#991b1b;font-weight:800;">Xoài hư rồi! Trồng lại ngay.</div>' +
+        "</div>";
+    }
+
+    renderSidePanels();
+    updateMineHeader();
+  }
+
+  let pendingConfirmAction = null;
+  let pendingRequiresDevPwd = false;
+
+  function openConfirmModal(title, desc, targetId, onConfirm) {
+    const modal = document.getElementById("confirm-modal");
+    const tEl = document.getElementById("confirm-title");
+    const dEl = document.getElementById("confirm-desc");
+    const pwdBox = document.getElementById("dev-pwd-box");
+    const pwdInp = document.getElementById("dev-pwd-input");
+    const pwdErr = document.getElementById("dev-pwd-err");
+    const inlinePwdInp = document.getElementById("player-pwd-inline");
+    if (!modal || !tEl || !dEl) return;
+
+    tEl.textContent = title;
+    dEl.textContent = desc;
+    pendingConfirmAction = onConfirm;
+    pendingRequiresDevPwd = isDevAccount(targetId);
+
+    if (pwdBox && pwdInp && pwdErr) {
+      pwdInp.value = inlinePwdInp ? String(inlinePwdInp.value) : "";
+      pwdErr.style.display = "none";
+      pwdBox.style.display = pendingRequiresDevPwd ? "block" : "none";
+    }
+
+    modal.style.display = "flex";
+    if (pendingRequiresDevPwd && pwdInp) setTimeout(function () { pwdInp.focus(); }, 30);
+  }
+
+  function closeConfirmModal() {
+    const modal = document.getElementById("confirm-modal");
+    if (modal) modal.style.display = "none";
+    pendingConfirmAction = null;
+    pendingRequiresDevPwd = false;
+  }
+
+  document.getElementById("b-confirm-cancel").onclick = closeConfirmModal;
+  document.getElementById("b-confirm-ok").onclick = async function () {
+    if (pendingRequiresDevPwd) {
+      const pwdInp = document.getElementById("dev-pwd-input");
+      const pwdErr = document.getElementById("dev-pwd-err");
+      const entered = pwdInp ? String(pwdInp.value) : "";
+      if (entered !== String(DEV_ACCOUNT_CONFIG.password)) {
+        if (pwdErr) pwdErr.style.display = "block";
+        log('❌ Sai mật khẩu cho tài khoản "' + DEV_ACCOUNT_CONFIG.id + '"!', "err");
+        return;
+      }
+    }
+    const fn = pendingConfirmAction;
+    closeConfirmModal();
+    if (typeof fn === "function") await fn();
+  };
+
+  function getEnteredPlayerPassword() {
+    const pwdEl = document.getElementById("player-pwd-inline");
+    return pwdEl ? String(pwdEl.value || "").trim() : "";
+  }
+
+  async function saveSheet() {
+    if (guardCurrentPlayerNotBanned()) return { ok: false, error: "Tài khoản đã bị ban." };
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+    mem = Object.assign({}, s);
+    saveLocal();
+    if (!SCRIPT_URL) return { ok: true };
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "save",
+          playerId: s.playerId,
+          password: getEnteredPlayerPassword(),
+          data: s
+        })
+      });
+      const json = await res.json();
+      if (json && json.cheatDetected) {
+        banPlayerForCheat(s.playerId, json.error || "Phát hiện lưu dữ liệu gian lận trên máy chủ.");
+      }
+      return json;
+    } catch (_) {
+      return { ok: false, error: "Lỗi kết nối máy chủ." };
+    }
+  }
+
+  async function loadSheet(rawId) {
+    const inp = document.getElementById("player-id");
+    const targetInp = document.getElementById("admin-target-id");
+    const clean = (((rawId || (inp && inp.value)) || "default_player").trim()) || "default_player";
+    const banInfo = getBanInfo(clean);
+    if (banInfo) {
+      showBanNotice(banInfo);
+      return;
+    }
+
+    if (isDevAccount(clean)) {
+      resetOnlineWindow();
+      s = loadLocal(clean);
+      applyDevAccountIfNeeded(s);
+      mem = Object.assign({}, s);
+      if (inp) inp.value = clean;
+      if (targetInp) targetInp.value = clean;
+      render();
+      prepareEmptyBoard();
+      log('🛠️ Đã vào tài khoản "' + DEV_ACCOUNT_CONFIG.id + '"!');
+      return;
+    }
+
+    const pwd = getEnteredPlayerPassword();
+    log('Đang kiểm tra & tải dữ liệu ID "' + clean + '"...');
+    if (!SCRIPT_URL) return;
+
+    try {
+      const url = SCRIPT_URL +
+        "?action=load&playerId=" + encodeURIComponent(clean) +
+        "&password=" + encodeURIComponent(pwd);
+      const res = await fetch(url);
+      const json = await res.json();
+
+      if (json && !json.ok) {
+        if (json.isNew) {
+          resetOnlineWindow();
+          s = loadLocal(clean);
+          mem = Object.assign({}, s);
+          if (inp) inp.value = clean;
+          if (targetInp) targetInp.value = clean;
+          render();
+          prepareEmptyBoard();
+          log('🆕 ID "' + clean + '" chưa có trên Sheet. Nhập mật khẩu (>= 4 ký tự) rồi bấm Lưu để tạo tài khoản!', "warn");
+          return;
+        }
+        log("❌ " + (json.error || "Không thể tải tài khoản này!"), "err");
+        return;
+      }
+
+      if (json && json.ok && json.data) {
+        const loaded = applyDevAccountIfNeeded(Object.assign({}, initState, json.data, { playerId: clean }));
+        const cheatReason = auditStateForCheat(loaded, null);
+        if (cheatReason) {
+          banPlayerForCheat(clean, cheatReason);
+          return;
+        }
+        resetOnlineWindow();
+        s = loaded;
+        if (!Array.isArray(s.mineMatchTimestamps)) s.mineMatchTimestamps = [];
+        if (inp) inp.value = clean;
+        if (targetInp) targetInp.value = clean;
+        mem = Object.assign({}, s);
+        saveLocal();
+        log('✅ Đã tải dữ liệu Sheet cho "' + clean + '"!');
+      }
+    } catch (_) {
+      log("❌ Không kết nối được tới máy chủ.", "err");
+    }
+    render();
+    prepareEmptyBoard();
+  }
+
+  let isAdminUnlocked = false;
+
+  function setAdminUnlockedState() {
+    isAdminUnlocked = true;
+    const st = document.getElementById("admin-auth-status");
+    if (st) {
+      st.textContent = "👑 Đã mở khóa quyền Admin (" + DEV_ACCOUNT_CONFIG.id + ")";
+      st.style.color = "#065f46";
+    }
+  }
+
+  function promptAndVerifyAdmin() {
+    if (isAdminUnlocked) return true;
+    const idInp = document.getElementById("player-id");
+    const pwdInp = document.getElementById("player-pwd-inline");
+    const curId = idInp ? String(idInp.value || "").trim() : "";
+    const curPwd = pwdInp ? String(pwdInp.value || "").trim() : "";
+
+    if (normalizeId(curId) === normalizeId(DEV_ACCOUNT_CONFIG.id) && curPwd === String(DEV_ACCOUNT_CONFIG.password)) {
+      setAdminUnlockedState();
+      return true;
+    }
+
+    const enteredPwd = window.prompt("Nhập mật khẩu Admin (" + DEV_ACCOUNT_CONFIG.id + ") để mở quyền cộng/trừ xu player:");
+    if (enteredPwd === String(DEV_ACCOUNT_CONFIG.password)) {
+      setAdminUnlockedState();
+      return true;
+    }
+
+    log("❌ Sai mật khẩu Admin! Chỉ Admin mới có quyền cộng/trừ xu player.", "err");
+    return false;
+  }
+
+  async function runAdminAdjust(coinDelta, mangoDelta, clearPenalty) {
+    if (!promptAndVerifyAdmin()) return;
+    const targetInp = document.getElementById("admin-target-id");
+    const targetId = ((targetInp && targetInp.value) || s.playerId || "").trim();
+    if (!targetId) return log("Nhập ID player mục tiêu trước!", "err");
+
+    if (!SCRIPT_URL) {
+      if (normalizeId(targetId) === normalizeId(s.playerId)) {
+        s.coins = Math.max(0, (Number(s.coins) || 0) + coinDelta);
+        s.mangoes = Math.max(0, (Number(s.mangoes) || 0) + mangoDelta);
+        if (clearPenalty) s.penaltyStacks = 0;
+        s.lastAdminAdjustAt = Date.now();
+        render();
+      }
+      return log("👑 Đã chỉnh cục bộ cho " + targetId + ".");
+    }
+
+    log("👑 Đang cập nhật chỉ số cho " + targetId + " trên Sheet...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "adminAdjust",
+          adminId: DEV_ACCOUNT_CONFIG.id,
+          adminPassword: String(DEV_ACCOUNT_CONFIG.password),
+          targetPlayerId: targetId,
+          coinDelta: coinDelta,
+          mangoDelta: mangoDelta,
+          clearPenalty: Boolean(clearPenalty)
+        })
+      });
+      const json = await res.json();
+      if (!json || !json.ok) {
+        return log("❌ " + ((json && json.error) || "Cập nhật Admin thất bại."), "err");
+      }
+
+      if (normalizeId(targetId) === normalizeId(s.playerId)) {
+        s.coins = json.coins;
+        s.mangoes = json.mangoes;
+        s.penaltyStacks = json.penaltyStacks;
+        s.lastAdminAdjustAt = Date.now();
+        mem = Object.assign({}, s);
+        saveLocal();
+        render();
+      }
+
+      log("👑 Đã cập nhật " + targetId + ": " + json.coins + " xu · " + json.mangoes + " xoài trên Sheet!");
+    } catch (err) {
+      log("❌ Lỗi kết nối khi gửi lệnh Admin: " + (err && err.message ? err.message : "unknown"), "err");
+    }
+  }
+
+  document.getElementById("b-toggle-admin-panel").onclick = function () {
+    const panel = document.getElementById("admin-control-panel");
+    if (!panel) return;
+    if (panel.style.display === "none") {
+      if (!promptAndVerifyAdmin()) return;
+      panel.style.display = "block";
+      const targetInp = document.getElementById("admin-target-id");
+      if (targetInp && !targetInp.value) targetInp.value = s.playerId;
+    } else {
+      panel.style.display = "none";
+    }
+  };
+
+  document.getElementById("b-admin-add-100c").onclick = function () {
+    runAdminAdjust(100, 0, false);
+  };
+
+  document.getElementById("b-admin-sub-100c").onclick = function () {
+    runAdminAdjust(-100, 0, false);
+  };
+
+  document.getElementById("b-admin-clear-pen").onclick = function () {
+    runAdminAdjust(0, 0, true);
+  };
+
+  document.getElementById("b-admin-submit").onclick = function () {
+    const cInp = document.getElementById("admin-coin-delta");
+    const mInp = document.getElementById("admin-mango-delta");
+    const cDelta = Math.floor(Number(cInp && cInp.value) || 0);
+    const mDelta = Math.floor(Number(mInp && mInp.value) || 0);
+    if (cDelta === 0 && mDelta === 0) {
+      return log("Nhập số xu hoặc số xoài cần cộng/trừ (vd: 50 hoặc -20)!", "err");
+    }
+    runAdminAdjust(cDelta, mDelta, false);
+    if (cInp) cInp.value = "";
+    if (mInp) mInp.value = "";
+  };
+
+  let adInterval = null;
+  let adRemaining = AD_REQUIRED_SEC;
+  let adCompleted = false;
+
+  function stopAdTimer() {
+    if (adInterval) {
+      clearInterval(adInterval);
+      adInterval = null;
+    }
+  }
+
+  function closeAdBox() {
+    stopAdTimer();
+    const box = document.getElementById("ad-box");
+    const frame = document.getElementById("rickroll-frame");
+    if (frame) frame.src = "";
+    if (box) box.style.display = "none";
+  }
+
+  function updateAdUi() {
+    const timerEl = document.getElementById("ad-timer-text");
+    const claimBtn = document.getElementById("b-ad-claim");
+    const noteEl = document.getElementById("ad-status-note");
+    if (!timerEl || !claimBtn || !noteEl) return;
+
+    if (adCompleted || adRemaining <= 0) {
+      adCompleted = true;
+      timerEl.textContent = "Xong!";
+      noteEl.textContent = "Đã xem hết — bấm Nhận +10s!";
+      claimBtn.disabled = false;
+      claimBtn.textContent = "✅ Nhận +10s";
+      claimBtn.style.background = "#16a34a";
+      claimBtn.style.color = "#fff";
+      claimBtn.style.cursor = "pointer";
+    } else {
+      timerEl.textContent = "Còn " + adRemaining + "s";
+      noteEl.textContent = "Đang phát Rickroll... chưa thể nhận trước khi hết giờ.";
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 " + adRemaining + "s";
+      claimBtn.style.background = "#475569";
+      claimBtn.style.color = "#94a3b8";
+      claimBtn.style.cursor = "not-allowed";
+    }
+  }
+
+  function openRickrollAd() {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (s.status !== "growing") return log("Chỉ dùng quảng cáo tăng tốc khi xoài đang chín!", "err");
+    stopAdTimer();
+    adRemaining = AD_REQUIRED_SEC;
+    adCompleted = false;
+    const box = document.getElementById("ad-box");
+    const frame = document.getElementById("rickroll-frame");
+    if (box) box.style.display = "block";
+    if (frame) frame.src = RICKROLL_EMBED_URL;
+    updateAdUi();
+
+    adInterval = setInterval(function () {
+      if (adRemaining > 1) {
+        adRemaining -= 1;
+        updateAdUi();
+      } else {
+        adRemaining = 0;
+        adCompleted = true;
+        updateAdUi();
+        stopAdTimer();
+      }
+    }, 1000);
+  }
+
+  const WHEEL_SLICES = (function () {
+    const list = [];
+    const greenDeg = 360 * 0.01;
+    list.push({ color: "green", hex: "#16a34a", start: 0, end: greenDeg });
+    const remCount = 19;
+    const remDeg = (360 - greenDeg) / remCount;
+    let cur = greenDeg;
+    for (let i = 0; i < remCount; i++) {
+      const isRed = i % 2 === 0;
+      const next = i === remCount - 1 ? 360 : cur + remDeg;
+      list.push({ color: isRed ? "red" : "black", hex: isRed ? "#dc2626" : "#111827", start: cur, end: next });
+      cur = next;
+    }
+    return list;
+  })();
+
+  (function initWheel() {
+    const disc = document.getElementById("wheel-disc");
+    if (!disc) return;
+    disc.style.background = "conic-gradient(" + WHEEL_SLICES.map(function (sl) {
+      return sl.hex + " " + sl.start.toFixed(2) + "deg " + sl.end.toFixed(2) + "deg";
+    }).join(", ") + ")";
+  })();
+
+  let wheelAngle = 0;
+  let spinning = false;
+
+  function spinThreeColorWheel() {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (spinning) return;
+    const betInp = document.getElementById("bet-input");
+    const resEl = document.getElementById("wheel-result");
+    const disc = document.getElementById("wheel-disc");
+    const bet = Math.floor(Number(betInp && betInp.value));
+
+    if (!bet || bet <= 0) return log("Nhập số xu cược lớn hơn 0!", "err");
+    if (s.coins < bet) return log("Không đủ " + bet + " xu để đặt cược!", "err");
+
+    spinning = true;
+    s.coins -= bet;
+    render();
+    if (resEl) resEl.textContent = "Đang quay...";
+
+    const roll = Math.random();
+    const chosenSlice = roll < 0.01
+      ? WHEEL_SLICES[0]
+      : WHEEL_SLICES[1 + Math.floor(Math.random() * (WHEEL_SLICES.length - 1))];
+
+    const targetCenterDeg = (chosenSlice.start + chosenSlice.end) / 2;
+    const desiredMod = (360 - targetCenterDeg + 360) % 360;
+    const currentMod = ((wheelAngle % 360) + 360) % 360;
+    wheelAngle += 360 * 5 + ((desiredMod - currentMod + 360) % 360);
+    if (disc) disc.style.transform = "rotate(" + wheelAngle + "deg)";
+
+    setTimeout(function () {
+      if (chosenSlice.color === "green") {
+        const payout = bet * 10;
+        s.coins += payout;
+        const msg = "🟢 TRÚNG XANH LÁ (1%)! Nhận x10 = +" + payout + " xu.";
+        if (resEl) { resEl.style.color = "#15803d"; resEl.textContent = msg; }
+        log(msg);
+      } else if (chosenSlice.color === "red") {
+        const payout = Math.floor(bet * 2);
+        s.coins += payout;
+        const msg = "🔴 Trúng ĐỎ! Nhận x2 = +" + payout + " xu.";
+        if (resEl) { resEl.style.color = "#b91c1c"; resEl.textContent = msg; }
+        log(msg);
+      } else {
+        const msg = "⚫ Trúng ĐEN! Mất " + bet + " xu cược.";
+        if (resEl) { resEl.style.color = "#111827"; resEl.textContent = msg; }
+        log(msg, "err");
+      }
+      spinning = false;
+      render();
+      saveSheet();
+    }, 1350);
+  }
+
+  const DIFF_CONFIG = {
+    easy: { label: "Dễ (10x10)", size: 10, baseMines: 12, perMatchStep: 2, cellPx: 24 },
+    medium: { label: "Vừa (30x30)", size: 30, baseMines: 100, perMatchStep: 8, cellPx: 16 },
+    hard: { label: "Khó (60x60)", size: 60, baseMines: 420, perMatchStep: 20, cellPx: 13 }
+  };
+
+  let curDiff = "easy";
+  let grid = [], open = [], flagged = [], over = false, firstClick = true, flagMode = false, roundActive = false;
+  let currentMinesCount = 12;
+
+  function getWinRate() {
+    const games = Number(s.mineGames) || 0;
+    const wins = Number(s.mineWins) || 0;
+    return games > 0 ? wins / games : 0;
+  }
+
+  function calcMinesForRound(diffKey, hourlyMatches) {
+    const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.easy;
+    const totalCells = cfg.size * cfg.size;
+    const maxMines = Math.floor(totalCells * 0.5);
+    const matchBonus = hourlyMatches * cfg.perMatchStep;
+    const winRateBonus = Math.round((maxMines - cfg.baseMines) * 0.35 * getWinRate());
+    return Math.min(maxMines, Math.max(cfg.baseMines, cfg.baseMines + matchBonus + winRateBonus));
+  }
+
+  function calcNumbers(arr, size) {
+    const total = size * size;
+    for (let i = 0; i < total; i++) {
+      if (arr[i] === -1) continue;
+      const r = Math.floor(i / size);
+      const c = i % size;
+      let cnt = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size && arr[nr * size + nc] === -1) cnt++;
+        }
+      }
+      arr[i] = cnt;
+    }
+  }
+
+  function floodBfs(arrGrid, arrOpen, arrFlag, size, startIdx) {
+    const total = size * size;
+    if (startIdx < 0 || startIdx >= total || arrOpen[startIdx] || arrFlag[startIdx] || arrGrid[startIdx] === -1) return;
+    const queue = [startIdx];
+    arrOpen[startIdx] = true;
+    let head = 0;
+    while (head < queue.length) {
+      const idx = queue[head++];
+      if (arrGrid[idx] !== 0) continue;
+      const r = Math.floor(idx / size), c = idx % size;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr, nc = c + dc;
+          if ((dr !== 0 || dc !== 0) && nr >= 0 && nr < size && nc >= 0 && nc < size) {
+            const ni = nr * size + nc;
+            if (!arrOpen[ni] && !arrFlag[ni] && arrGrid[ni] !== -1) {
+              arrOpen[ni] = true;
+              queue.push(ni);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function generateBoardOpeningAtLeastSix(startIdx, size, minesCount) {
+    const total = size * size;
+    const sr = Math.floor(startIdx / size), sc = startIdx % size;
+    const available = [];
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / size), c = i % size;
+      if (Math.abs(r - sr) > 1 || Math.abs(c - sc) > 1) available.push(i);
+    }
+    for (let i = available.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = available[i];
+      available[i] = available[j];
+      available[j] = tmp;
+    }
+    grid = new Array(total).fill(0);
+    open = new Array(total).fill(false);
+    const actualMines = Math.min(minesCount, available.length);
+    for (let m = 0; m < actualMines; m++) grid[available[m]] = -1;
+    calcNumbers(grid, size);
+    floodBfs(grid, open, flagged, size, startIdx);
+
+    let openedCnt = open.filter(Boolean).length;
+    for (let radius = 1; radius <= size && openedCnt < 6; radius++) {
+      for (let i = 0; i < total && openedCnt < 6; i++) {
+        const r = Math.floor(i / size), c = i % size;
+        if (!open[i] && grid[i] !== -1 && Math.abs(r - sr) <= radius && Math.abs(c - sc) <= radius) {
+          floodBfs(grid, open, flagged, size, i);
+          openedCnt = open.filter(Boolean).length;
+        }
+      }
+    }
+  }
+
+  function updateMineHeader() {
+    const hourlyCount = pruneAndGetHourlyMatches();
+    const autoKey = getAutoDifficultyKey(hourlyCount);
+    const cfg = DIFF_CONFIG[autoKey];
+    const total = cfg.size * cfg.size;
+    const maxMines = Math.floor(total * 0.5);
+    const previewMines = roundActive ? currentMinesCount : calcMinesForRound(autoKey, hourlyCount);
+
+    const rankBadge = document.getElementById("mine-rank-badge");
+    if (rankBadge) rankBadge.textContent = "🎯 " + cfg.label + " · " + hourlyCount + " trận/1h";
+
+    const info = document.getElementById("mine-info");
+    if (info) info.textContent = "🥭 Cờ: " + flagged.filter(Boolean).length + " · 🐦 Mìn: " + previewMines + "/" + maxMines;
+
+    const wr = document.getElementById("mine-winrate-text");
+    if (wr) wr.textContent = ">10 trận/1h lên Vừa · >20 trận lên Khó · Tự reset sau 1h";
+  }
+
+  function prepareEmptyBoard() {
+    const hourlyCount = pruneAndGetHourlyMatches();
+    curDiff = getAutoDifficultyKey(hourlyCount);
+    const cfg = DIFF_CONFIG[curDiff];
+    const total = cfg.size * cfg.size;
+    currentMinesCount = calcMinesForRound(curDiff, hourlyCount);
+    grid = new Array(total).fill(0);
+    open = new Array(total).fill(false);
+    flagged = new Array(total).fill(false);
+    over = false;
+    firstClick = true;
+    roundActive = false;
+    drawMine();
+  }
+
+  function startPaidMineRound() {
+    if (guardCurrentPlayerNotBanned()) return;
+    const cost = getCurrentActionCost();
+    if (s.coins < cost) return log("Không đủ " + cost + " xu để chơi Dò Mìn!", "err");
+
+    const prevHourly = pruneAndGetHourlyMatches();
+    const prevDiff = getAutoDifficultyKey(prevHourly);
+
+    s.coins -= cost;
+    s.mineGames = (Number(s.mineGames) || 0) + 1;
+    s.mineMatchTimestamps.push(Date.now());
+
+    const nextHourly = pruneAndGetHourlyMatches();
+    curDiff = getAutoDifficultyKey(nextHourly);
+    const cfg = DIFF_CONFIG[curDiff];
+    const total = cfg.size * cfg.size;
+    currentMinesCount = calcMinesForRound(curDiff, nextHourly);
+
+    grid = new Array(total).fill(0);
+    open = new Array(total).fill(false);
+    flagged = new Array(total).fill(false);
+    over = false;
+    firstClick = true;
+    roundActive = true;
+
+    render();
+    saveSheet();
+    drawMine();
+
+    if (prevDiff !== curDiff) {
+      log("🚀 Đạt " + nextHourly + " trận trong 1h! Dò Mìn tự thăng cấp lên " + cfg.label + " (" + currentMinesCount + " Chim Xoài mìn)!");
+    } else {
+      log("💣 Trừ " + cost + " xu · Ván " + nextHourly + " trong 1h · " + cfg.label + " (" + currentMinesCount + " mìn)!");
+    }
+  }
+
+  function toggleFlag(i) {
+    if (over || open[i] || !roundActive) return;
+    flagged[i] = !flagged[i];
+    drawMine();
+  }
+
+  const numColors = { 1: "#1d4ed8", 2: "#15803d", 3: "#b91c1c", 4: "#6d28d9", 5: "#b45309", 6: "#0e7490" };
+
+  function drawMine() {
+    const box = document.getElementById("mine-grid");
+    if (!box) return;
+    updateMineHeader();
+
+    const cfg = DIFF_CONFIG[curDiff];
+    const size = cfg.size;
+    const total = size * size;
+    const cellPx = cfg.cellPx;
+
+    box.style.gridTemplateColumns = "repeat(" + size + "," + cellPx + "px)";
+    box.style.width = (size * (cellPx + 2)) + "px";
+    box.innerHTML = "";
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / size), c = i % size;
+      const even = (r + c) % 2 === 0;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.style.cssText = "width:" + cellPx + "px;height:" + cellPx + "px;border:0;border-radius:3px;font-weight:900;cursor:pointer;font-size:" + (cellPx >= 22 ? 12 : 10) + "px;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+
+      if (!open[i]) {
+        b.style.background = even ? "#a3e635" : "#84cc16";
+        if (flagged[i]) {
+          b.innerHTML = '<img src="' + ASSETS.mangoRipe + '" alt="Cờ xoài" style="width:86%;height:86%;object-fit:cover;border-radius:50%;">';
+        }
+      } else if (grid[i] === -1) {
+        b.style.background = "#dc2626";
+        b.innerHTML = '<img src="' + ASSETS.chimXoai + '" alt="Chim mìn" style="width:90%;height:90%;object-fit:cover;border-radius:50%;">';
+      } else {
+        b.style.background = even ? "#fef3c7" : "#fde68a";
+        const val = grid[i];
+        b.style.color = numColors[val] || "#1e293b";
+        b.textContent = val || "";
+      }
+
+      b.oncontextmenu = function (ev) {
+        ev.preventDefault();
+        toggleFlag(i);
+      };
+
+      b.onclick = function () {
+        if (guardCurrentPlayerNotBanned()) return;
+        if (!roundActive) return log("Bấm 'Ván mới' để bắt đầu ván Dò Mìn!", "err");
+        if (over) return;
+        if (flagMode) {
+          toggleFlag(i);
+          return;
+        }
+        if (flagged[i] || open[i]) return;
+
+        if (firstClick) {
+          firstClick = false;
+          generateBoardOpeningAtLeastSix(i, size, currentMinesCount);
+          log("Mở đầu an toàn! Đã mở " + open.filter(Boolean).length + " ô.");
+        } else if (grid[i] === -1) {
+          open[i] = true;
+          over = true;
+          roundActive = false;
+          const birdLine = pickRandom(DIALOGUES.bird)(s.playerId);
+          setDialogue("dlg-bird", birdLine);
+          log("💥 Dẫm trúng Chim Xoài! " + birdLine, "err");
+          saveSheet();
+          render();
+        } else {
+          floodBfs(grid, open, flagged, size, i);
+        }
+
+        if (!over && grid.every(function (v, idx) { return v === -1 || open[idx]; })) {
+          over = true;
+          roundActive = false;
+          s.mineWins = (Number(s.mineWins) || 0) + 1;
+          s.fert += MINE_WIN_FERT;
+          log("🎉 Thắng Dò Mìn (" + cfg.label + ")! Nhận +" + MINE_WIN_FERT + " phân bón.");
+          saveSheet();
+          render();
+        }
+
+        drawMine();
+      };
+
+      frag.appendChild(b);
+    }
+    box.appendChild(frag);
+  }
+
+  const idInp = document.getElementById("player-id");
+  if (idInp) idInp.value = s.playerId;
+
+  document.getElementById("b-load").onclick = function () {
+    const targetId = ((idInp && idInp.value) || s.playerId).trim() || "default_player";
+    const banInfo = getBanInfo(targetId);
+    if (banInfo) return showBanNotice(banInfo);
+
+    openConfirmModal(
+      "XÁC NHẬN TẢI DỮ LIỆU",
+      'Dữ liệu hiện tại trên màn hình sẽ bị ghi đè bởi dữ liệu của ID "' + targetId + '".',
+      targetId,
+      function () { return loadSheet(targetId); }
+    );
+  };
+
+  document.getElementById("b-save-cloud").onclick = function () {
+    const targetId = ((idInp && idInp.value) || s.playerId).trim() || "default_player";
+    const banInfo = getBanInfo(targetId);
+    if (banInfo) return showBanNotice(banInfo);
+
+    openConfirmModal(
+      "XÁC NHẬN LƯU DỮ LIỆU",
+      'Ghi đè dữ liệu hiện tại lên Google Sheet cho ID "' + targetId + '".',
+      targetId,
+      async function () {
+        s.playerId = targetId;
+        applyDevAccountIfNeeded(s);
+        const result = await saveSheet();
+        if (result && !result.ok) {
+          log("❌ " + (result.error || "Lưu thất bại!"), "err");
+          return;
+        }
+        if (result && result.created) {
+          log('🎉 Đã tạo tài khoản "' + s.playerId + '" với mật khẩu của bạn và lưu lên Sheet!');
+        } else if (result && result.passwordSet) {
+          log('🔐 Đã khóa tài khoản "' + s.playerId + '" bằng mật khẩu mới và lưu lên Sheet!');
+        } else {
+          log('☁️ Đã lưu dữ liệu thành công cho "' + s.playerId + '"!');
+        }
+        render();
+      }
+    );
+  };
+
+  document.getElementById("b-plant").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (s.status === "growing" || s.status === "ripe") return log("Đang có cây trên vườn rồi!", "err");
+    if (s.coins < PLANT_COST) return log("Không đủ " + PLANT_COST + " xu để trồng xoài!", "err");
+    s.coins -= PLANT_COST;
+    const growSec = getGrowSecByMangoes(s.mangoes);
+    s.status = "growing";
+    s.plantedAt = Date.now();
+    s.plantedGrowSec = growSec;
+    s.bonusSec = 0;
+    s.rotPenalizedForCrop = false;
+    s.quality = Math.max(1, s.quality);
+    render();
+    log("🌱 Đã trồng xoài (tốn 1 xu)! Chín sau " + growSec + "s.");
+    saveSheet();
+  };
+
+  document.getElementById("b-fert").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (s.status !== "growing") return log("Chỉ bón phân khi xoài đang chín!", "err");
+    if (s.fert <= 0) return log("Hết phân bón!", "err");
+    s.fert -= 1;
+    s.quality += 1;
+    render();
+    log("🧪 Đã bón phân! Chất lượng xoài lên Lv." + s.quality + ".");
+    saveSheet();
+  };
+
+  document.getElementById("b-harvest").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    syncGrow();
+    if (s.status !== "ripe") return log("Xoài chưa chín hoặc đã hư!", "err");
+    const qty = 1 + Math.floor((s.quality - 1) / 2);
+    s.mangoes += qty;
+    s.harvestedCount += qty;
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+    s.status = "empty";
+    s.plantedAt = null;
+    s.bonusSec = 0;
+    s.rotPenalizedForCrop = false;
+    log("🧺 Thu hoạch được +" + qty + " xoài!");
+    render();
+    saveSheet();
+  };
+
+  function sellMangoesAmount(qtyToSell) {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (s.mangoes <= 0) return log("Không có xoài để bán!", "err");
+    const qty = Math.floor(Number(qtyToSell));
+    if (!qty || qty <= 0) return log("Nhập số quả xoài muốn bán lớn hơn 0!", "err");
+    if (qty > s.mangoes) return log("Kho chỉ có " + s.mangoes + " quả xoài, không đủ để bán " + qty + " quả!", "err");
+
+    const earned = qty * SELL_PRICE_PER_MANGO;
+    s.mangoes -= qty;
+    s.coins += earned;
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+    const line = pickRandom(DIALOGUES.merchant);
+    setDialogue("dlg-merchant", line);
+    render();
+    log('💰 Đã bán ' + qty + ' xoài được +' + earned + ' xu! "' + line + '"');
+    saveSheet();
+  }
+
+  document.getElementById("b-sell-custom").onclick = function () {
+    const inp = document.getElementById("sell-qty-input");
+    sellMangoesAmount(inp && inp.value);
+  };
+
+  document.getElementById("b-sell-all").onclick = function () {
+    sellMangoesAmount(s.mangoes);
+  };
+
+  document.getElementById("b-bag-fert").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    const cost = getCurrentActionCost();
+    if (s.coins < cost) return log("Không đủ " + cost + " xu để mua gói phân!", "err");
+    s.coins -= cost;
+    const randFert = 1 + Math.floor(Math.random() * 5);
+    s.fert += randFert;
+    render();
+    log("🎒 Nhận ngẫu nhiên +" + randFert + " phân bón (tốn " + cost + " xu)!");
+    saveSheet();
+  };
+
+  document.getElementById("b-bag-shield").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    if (s.hasShizukonShield) return log("Shizukon đang trực bảo vệ rồi (tối đa 1 lần)!", "warn");
+    if (s.coins < SHIELD_COST) return log("Không đủ " + SHIELD_COST + " xu để thuê Shizukon!", "err");
+    s.coins -= SHIELD_COST;
+    s.hasShizukonShield = true;
+    setDialogue("dlg-shizukon", "Yên tâm đi, để tôi giữ vườn cho!");
+    render();
+    log("🛡️ Đã thuê Shizukon bảo vệ vườn xoài (25 xu)!");
+    saveSheet();
+  };
+
+  document.getElementById("b-buy-cloth").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    if ((s.timeCloths || 0) >= MAX_TIME_CLOTHS) return log("Đã giữ tối đa 4 Mũ trùm thời gian!", "warn");
+    const price = getTimeClothPrice();
+    if (s.coins < price) return log("Không đủ " + price + " xu để mua Mũ trùm thời gian!", "err");
+    s.coins -= price;
+    s.timeCloths = (Number(s.timeCloths) || 0) + 1;
+    render();
+    log("🕰️ Đã mua 1 Mũ trùm thời gian (" + s.timeCloths + "/4 mũ).");
+    saveSheet();
+  };
+
+  document.getElementById("b-use-cloth").onclick = function () {
+    if (guardCurrentPlayerNotBanned()) return;
+    if ((s.timeCloths || 0) <= 0) return log("Chưa có Mũ trùm thời gian!", "err");
+    if ((s.lastStolenMangoes || 0) <= 0) return log("Không có xoài bị trộm nào để khôi phục!", "warn");
+    const recovered = s.lastStolenMangoes;
+    s.timeCloths -= 1;
+    s.mangoes += recovered;
+    s.lastStolenMangoes = 0;
+    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+    render();
+    log("✨ Dùng Mũ trùm thời gian lấy lại +" + recovered + " xoài!");
+    saveSheet();
+  };
+
+  document.getElementById("b-ad").onclick = openRickrollAd;
+  document.getElementById("b-ad-cancel").onclick = closeAdBox;
+  document.getElementById("b-ad-claim").onclick = function () {
+    if (!adCompleted) return;
+    if (s.status !== "growing") {
+      closeAdBox();
+      return log("Xoài hiện không ở trạng thái đang chín!", "err");
+    }
+    s.bonusSec += 10;
+    closeAdBox();
+    render();
+    log("📺 Xem xong quảng cáo Rickroll! Xoài chín nhanh thêm +10s.");
+    saveSheet();
+  };
+
+  document.getElementById("b-wheel-toggle").onclick = function () {
+    const box = document.getElementById("wheel-box");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+  };
+  document.getElementById("b-spin").onclick = spinThreeColorWheel;
+
+  document.getElementById("b-mine").onclick = function () {
+    const wrap = document.getElementById("mine-wrap");
+    wrap.style.display = wrap.style.display === "none" ? "block" : "none";
+  };
+
+  const flagBtn = document.getElementById("b-flag");
+  flagBtn.onclick = function () {
+    flagMode = !flagMode;
+    flagBtn.textContent = flagMode ? "🥭 Cắm xoài: BẬT" : "🥭 Cắm xoài: TẮT";
+    flagBtn.style.background = flagMode ? "#fde047" : "#e2e8f0";
+  };
+
+  document.getElementById("b-mine-reset").onclick = startPaidMineRound;
+
+  resetOnlineWindow();
+  renderMobileBubbles();
+  prepareEmptyBoard();
+  render();
+  setInterval(function () {
+    const prevHourly = pruneAndGetHourlyMatches();
+    const prevDiff = getAutoDifficultyKey(prevHourly);
+    render();
+    const nextHourly = pruneAndGetHourlyMatches();
+    const nextDiff = getAutoDifficultyKey(nextHourly);
+    if (!roundActive && prevDiff !== nextDiff) prepareEmptyBoard();
+  }, 500);
+})();
+</script>
