@@ -6,6 +6,22 @@
       object-fit: cover;
       object-position: 50% 18%;
     }
+    #xoai-app .trusted-dev-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #1d9bf0;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      vertical-align: middle;
+      margin-left: 5px;
+      box-shadow: 0 1px 4px rgba(29,155,240,0.45);
+    }
     #xoai-app .xoai-grid-3 {
       display: grid;
       grid-template-columns: minmax(260px, 0.95fr) minmax(360px, 1.5fr) minmax(260px, 0.95fr);
@@ -173,6 +189,7 @@
             <button id="b-admin-add-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#0284c7;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+100 Xu</button>
             <button id="b-admin-sub-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">-100 Xu</button>
             <button id="b-admin-clear-pen" type="button" style="padding:5px 8px;border:1px solid #991b1b;border-radius:7px;background:#fff;color:#991b1b;font-size:12px;font-weight:800;cursor:pointer;">Xóa phạt</button>
+            <button id="b-admin-trusted-dev" type="button" style="padding:5px 9px;border:1px solid #0284c7;border-radius:7px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;cursor:pointer;">✓ Bật Dev tin tưởng</button>
             <button id="b-admin-unban" type="button" style="padding:5px 9px;border:1px solid #7c3aed;border-radius:7px;background:#f5f3ff;color:#5b21b6;font-size:12px;font-weight:800;cursor:pointer;">🔓 Gỡ ban ID</button>
             <button id="b-admin-submit" type="button" style="margin-left:auto;padding:5px 11px;border:0;border-radius:7px;background:#059669;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">Gửi lên Sheet</button>
           </div>
@@ -433,6 +450,7 @@
   const MANUAL_BANNED_IDS = [];
   const DEV_CONTACT_EMAIL = "phamcuong280429@gmail.com";
   const BANNED_STORAGE_KEY = "xoai_banned_ids_v1";
+  const TRUSTED_DEV_STORAGE_KEY = "xoai_trusted_dev_ids_v1";
   const MAX_MANGO_PER_SEC = 100;
   let lastAuditAt = Date.now();
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVeeoCzfslAePp10vmKXIYFv3-Ev06440aCzCM1OfxhTz7f4IsJG_Cz93_LtfM5qibyg/exec";
@@ -459,12 +477,70 @@
     }, true);
   })();
 
+  function escapeHtmlText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function normalizeId(id) {
     return String(id || "").trim().toLowerCase();
   }
 
   function isDevAccount(id) {
     return normalizeId(id) === normalizeId(DEV_ACCOUNT_CONFIG.id);
+  }
+
+  function loadTrustedDevMap() {
+    try {
+      const raw = window.localStorage.getItem(TRUSTED_DEV_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveTrustedDevMap(mapObj) {
+    try {
+      window.localStorage.setItem(TRUSTED_DEV_STORAGE_KEY, JSON.stringify(mapObj));
+    } catch (_) {}
+  }
+
+  function isTrustedDevId(id, stateObj) {
+    if (isDevAccount(id)) return true;
+    if (stateObj && Boolean(stateObj.trustedDev)) return true;
+    const norm = normalizeId(id);
+    if (!norm) return false;
+    const map = loadTrustedDevMap();
+    return Boolean(map[norm]);
+  }
+
+  function setTrustedDevLocal(id, isTrusted) {
+    const norm = normalizeId(id);
+    if (!norm) return;
+    const map = loadTrustedDevMap();
+    if (isTrusted) {
+      map[norm] = true;
+      clearBanForId(id);
+    } else {
+      delete map[norm];
+    }
+    saveTrustedDevMap(map);
+  }
+
+  function renderPlayerNameWithBadge(id, stateObj) {
+    const safeId = escapeHtmlText(id);
+    const trusted = isTrustedDevId(id, stateObj);
+    if (!trusted) return "<b>" + safeId + "</b>";
+    return (
+      '<span style="display:inline-flex;align-items:center;">' +
+        '<b>' + safeId + '</b>' +
+        '<span class="trusted-dev-badge" title="Dev đã tin tưởng (Miễn ban)">✓</span>' +
+      '</span>'
+    );
   }
 
   function loadBannedMap() {
@@ -493,10 +569,10 @@
     }
   }
 
-  function getBanInfo(id) {
+  function getBanInfo(id, stateObj) {
     const clean = String(id || "").trim();
     const norm = normalizeId(clean);
-    if (!norm || isDevAccount(clean)) return null;
+    if (!norm || isTrustedDevId(clean, stateObj)) return null;
 
     if (MANUAL_BANNED_IDS.some(function (b) { return normalizeId(b) === norm; })) {
       return { id: clean, reason: "ID nằm trong danh sách cấm của quản trị viên." };
@@ -513,6 +589,7 @@
   }
 
   function showBanNotice(banInfo) {
+    if (!banInfo || isTrustedDevId(banInfo.id)) return;
     const modal = document.getElementById("ban-modal");
     const idEl = document.getElementById("ban-modal-id");
     const reasonEl = document.getElementById("ban-modal-reason");
@@ -530,7 +607,11 @@
   function banPlayerForCheat(id, reason) {
     const clean = String(id || "").trim() || "default_player";
     const norm = normalizeId(clean);
-    if (isDevAccount(clean)) return false;
+    if (isTrustedDevId(clean)) {
+      clearBanForId(clean);
+      log('✓ Tài khoản "' + clean + '" là Dev đã tin tưởng nên được miễn ban.', "warn");
+      return false;
+    }
 
     const map = loadBannedMap();
     map[norm] = { id: clean, reason: reason, bannedAt: new Date().toISOString() };
@@ -675,6 +756,7 @@
     lastStolenMangoes: 0,
     lastToanRewardAt: Date.now(),
     lastAdminAdjustAt: 0,
+    trustedDev: false,
     mineWins: 0,
     mineGames: 0,
     mineMatchTimestamps: []
@@ -688,6 +770,12 @@
   }
 
   function applyDevAccountIfNeeded(stateObj) {
+    const trusted = isTrustedDevId(stateObj.playerId, stateObj);
+    stateObj.trustedDev = trusted;
+    if (trusted) {
+      clearBanForId(stateObj.playerId);
+      stateObj.penaltyStacks = 0;
+    }
     if (isDevAccount(stateObj.playerId)) {
       stateObj.coins = 100000000;
       stateObj.mangoes = 100000000;
@@ -703,7 +791,7 @@
 
     if (!stateObj) return null;
     const id = String(stateObj.playerId || "").trim() || "default_player";
-    if (isDevAccount(id)) return null;
+    if (isTrustedDevId(id, stateObj)) return null;
 
     const coins = Number(stateObj.coins);
     const mangoes = Number(stateObj.mangoes);
@@ -753,6 +841,16 @@
   let s = loadLocal();
   mem = Object.assign({}, s);
 
+  function updateAdminTrustedDevButtonLabel() {
+    const btn = document.getElementById("b-admin-trusted-dev");
+    const targetInp = document.getElementById("admin-target-id");
+    if (!btn) return;
+    const targetId = ((targetInp && targetInp.value) || s.playerId || "").trim();
+    const isTrusted = isTrustedDevId(targetId, normalizeId(targetId) === normalizeId(s.playerId) ? s : null);
+    btn.textContent = isTrusted ? "✓ Đang Dev tin tưởng (Bỏ)" : "✓ Bật Dev tin tưởng";
+    btn.style.background = isTrusted ? "#dbeafe" : "#eff6ff";
+  }
+
   function log(msg, type) {
     const el = document.getElementById("xoai-log");
     const bar = document.getElementById("top-alert-bar");
@@ -771,7 +869,11 @@
   }
 
   function guardCurrentPlayerNotBanned() {
-    const banInfo = getBanInfo(s.playerId);
+    if (isTrustedDevId(s.playerId, s)) {
+      clearBanForId(s.playerId);
+      return false;
+    }
+    const banInfo = getBanInfo(s.playerId, s);
     if (banInfo) {
       showBanNotice(banInfo);
       return true;
@@ -829,6 +931,11 @@
     if (s.rotPenalizedForCrop) return false;
     s.rotPenalizedForCrop = true;
     s.rottenCount = (Number(s.rottenCount) || 0) + 1;
+
+    if (isTrustedDevId(s.playerId, s)) {
+      s.penaltyStacks = 0;
+      return false;
+    }
 
     const currentMangoes = Math.max(0, Number(s.mangoes) || 0);
     const cap = getPenaltyCapByMangoes(currentMangoes);
@@ -1081,6 +1188,7 @@
   }
 
   function render() {
+    applyDevAccountIfNeeded(s);
     const cheatReason = auditStateForCheat(s, mem);
     if (cheatReason) {
       banPlayerForCheat(s.playerId, cheatReason);
@@ -1093,6 +1201,7 @@
     syncSobitaRandomTheft();
     mem = Object.assign({}, s);
     saveLocal();
+    updateAdminTrustedDevButtonLabel();
 
     const cost = getCurrentActionCost();
     const growSec = s.plantedGrowSec || getGrowSecByMangoes(s.mangoes);
@@ -1117,7 +1226,9 @@
     const pct = s.status === "empty" ? 0 : Math.min(100, Math.round((e / growSec) * 100));
 
     statsEl.innerHTML =
-      "👤 <b>" + s.playerId + (isDevAccount(s.playerId) ? " [DEV]" : "") + "</b> | 🥭 <b>" + Number(s.mangoes).toLocaleString("vi-VN") + "</b> | 💰 <b>" + Number(s.coins).toLocaleString("vi-VN") + " xu</b><br>" +
+      "👤 " + renderPlayerNameWithBadge(s.playerId, s) +
+      (isTrustedDevId(s.playerId, s) ? ' <span style="font-size:12px;color:#1d4ed8;font-weight:800;">[DEV TIN TƯỞNG · MIỄN BAN]</span>' : "") +
+      " | 🥭 <b>" + Number(s.mangoes).toLocaleString("vi-VN") + "</b> | 💰 <b>" + Number(s.coins).toLocaleString("vi-VN") + " xu</b><br>" +
       "🧪 <b>" + s.fert + " phân</b> | ⭐ <b>Lv." + s.quality + "</b> | ☠️ <b>" + (s.rottenCount || 0) + " hư</b> | ⚠️ Phạt: <b>" + s.penaltyStacks + "/" + getPenaltyCapLabel(s.mangoes) + "</b>";
 
     if (s.status === "empty") {
@@ -1197,7 +1308,7 @@
 
   async function saveSheet() {
     if (guardCurrentPlayerNotBanned()) return { ok: false, error: "Tài khoản đã bị ban." };
-    s.penaltyStacks = clampPenaltyByMangoes(s.penaltyStacks, s.mangoes);
+    applyDevAccountIfNeeded(s);
     mem = Object.assign({}, s);
     saveLocal();
     if (!SCRIPT_URL) return { ok: true };
@@ -1273,7 +1384,13 @@
       }
 
       if (json && json.ok && json.data) {
-        const loaded = applyDevAccountIfNeeded(Object.assign({}, initState, json.data, { playerId: clean }));
+        if (typeof json.trustedDev === "boolean") {
+          setTrustedDevLocal(clean, json.trustedDev);
+        }
+        const loaded = applyDevAccountIfNeeded(Object.assign({}, initState, json.data, {
+          playerId: clean,
+          trustedDev: typeof json.trustedDev === "boolean" ? json.trustedDev : Boolean(json.data.trustedDev)
+        }));
         const cheatReason = auditStateForCheat(loaded, null);
         if (cheatReason) {
           banPlayerForCheat(clean, cheatReason);
@@ -1369,6 +1486,10 @@
         s.coins = json.coins;
         s.mangoes = json.mangoes;
         s.penaltyStacks = json.penaltyStacks;
+        if (typeof json.trustedDev === "boolean") {
+          s.trustedDev = json.trustedDev;
+          setTrustedDevLocal(targetId, json.trustedDev);
+        }
         s.lastAdminAdjustAt = Date.now();
         mem = Object.assign({}, s);
         saveLocal();
@@ -1379,6 +1500,64 @@
     } catch (err) {
       log("❌ Lỗi kết nối khi gửi lệnh Admin: " + (err && err.message ? err.message : "unknown"), "err");
     }
+  }
+
+  async function runAdminToggleTrustedDev() {
+    if (!promptAndVerifyAdmin()) return;
+    const targetInp = document.getElementById("admin-target-id");
+    const targetId = ((targetInp && targetInp.value) || s.playerId || "").trim();
+    if (!targetId) return log("Nhập ID player mục tiêu trước!", "err");
+
+    const currentlyTrusted = isTrustedDevId(targetId, normalizeId(targetId) === normalizeId(s.playerId) ? s : null);
+    const nextTrusted = !currentlyTrusted;
+
+    setTrustedDevLocal(targetId, nextTrusted);
+    if (nextTrusted) clearBanForId(targetId);
+
+    const banModal = document.getElementById("ban-modal");
+    const banModalId = document.getElementById("ban-modal-id");
+    if (nextTrusted && banModal && banModal.style.display !== "none" && banModalId && normalizeId(banModalId.textContent) === normalizeId(targetId)) {
+      banModal.style.display = "none";
+    }
+
+    if (normalizeId(targetId) === normalizeId(s.playerId)) {
+      s.trustedDev = nextTrusted;
+      if (nextTrusted) s.penaltyStacks = 0;
+      s.lastAdminAdjustAt = Date.now();
+      mem = Object.assign({}, s);
+      saveLocal();
+      render();
+    } else {
+      updateAdminTrustedDevButtonLabel();
+    }
+
+    if (SCRIPT_URL) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminSetTrustedDev",
+            adminId: DEV_ACCOUNT_CONFIG.id,
+            adminPassword: String(DEV_ACCOUNT_CONFIG.password),
+            targetPlayerId: targetId,
+            trustedDev: nextTrusted
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          return log("⚠️ Đã đổi cục bộ, nhưng Sheet báo: " + ((json && json.error) || "lỗi cập nhật."), "warn");
+        }
+      } catch (_) {
+        return log("⚠️ Đã đổi cục bộ cho " + targetId + ", chưa đồng bộ được lên Sheet.", "warn");
+      }
+    }
+
+    log(
+      nextTrusted
+        ? '✓ Đã bật "Dev đã tin tưởng" (tích xanh + miễn ban) cho ID "' + targetId + '"!'
+        : 'Đã tắt "Dev đã tin tưởng" của ID "' + targetId + '".'
+    );
   }
 
   async function runAdminUnban() {
@@ -1420,6 +1599,11 @@
     log('🔓 Đã gỡ ban thành công cho ID "' + targetId + '" (trên trình duyệt & Google Sheet)!');
   }
 
+  const adminTargetInputEl = document.getElementById("admin-target-id");
+  if (adminTargetInputEl) {
+    adminTargetInputEl.addEventListener("input", updateAdminTrustedDevButtonLabel);
+  }
+
   document.getElementById("b-toggle-admin-panel").onclick = function () {
     const panel = document.getElementById("admin-control-panel");
     if (!panel) return;
@@ -1428,6 +1612,7 @@
       panel.style.display = "block";
       const targetInp = document.getElementById("admin-target-id");
       if (targetInp && !targetInp.value) targetInp.value = s.playerId;
+      updateAdminTrustedDevButtonLabel();
     } else {
       panel.style.display = "none";
     }
@@ -1443,6 +1628,10 @@
 
   document.getElementById("b-admin-clear-pen").onclick = function () {
     runAdminAdjust(0, 0, true);
+  };
+
+  document.getElementById("b-admin-trusted-dev").onclick = function () {
+    runAdminToggleTrustedDev();
   };
 
   document.getElementById("b-admin-unban").onclick = function () {
@@ -1906,6 +2095,10 @@
         if (result && !result.ok) {
           log("❌ " + (result.error || "Lưu thất bại!"), "err");
           return;
+        }
+        if (typeof result.trustedDev === "boolean") {
+          setTrustedDevLocal(s.playerId, result.trustedDev);
+          s.trustedDev = result.trustedDev;
         }
         if (result && result.created) {
           log('🎉 Đã tạo tài khoản "' + s.playerId + '" với mật khẩu của bạn và lưu lên Sheet!');
