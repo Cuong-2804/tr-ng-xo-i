@@ -173,6 +173,7 @@
             <button id="b-admin-add-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#0284c7;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+100 Xu</button>
             <button id="b-admin-sub-100c" type="button" style="padding:5px 8px;border:0;border-radius:7px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">-100 Xu</button>
             <button id="b-admin-clear-pen" type="button" style="padding:5px 8px;border:1px solid #991b1b;border-radius:7px;background:#fff;color:#991b1b;font-size:12px;font-weight:800;cursor:pointer;">Xóa phạt</button>
+            <button id="b-admin-unban" type="button" style="padding:5px 9px;border:1px solid #7c3aed;border-radius:7px;background:#f5f3ff;color:#5b21b6;font-size:12px;font-weight:800;cursor:pointer;">🔓 Gỡ ban ID</button>
             <button id="b-admin-submit" type="button" style="margin-left:auto;padding:5px 11px;border:0;border-radius:7px;background:#059669;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">Gửi lên Sheet</button>
           </div>
         </div>
@@ -480,6 +481,16 @@
     try {
       window.localStorage.setItem(BANNED_STORAGE_KEY, JSON.stringify(mapObj));
     } catch (_) {}
+  }
+
+  function clearBanForId(id) {
+    const norm = normalizeId(id);
+    if (!norm) return;
+    const map = loadBannedMap();
+    if (map[norm]) {
+      delete map[norm];
+      saveBannedMap(map);
+    }
   }
 
   function getBanInfo(id) {
@@ -1307,13 +1318,13 @@
       return true;
     }
 
-    const enteredPwd = window.prompt("Nhập mật khẩu Admin (" + DEV_ACCOUNT_CONFIG.id + ") để mở quyền cộng/trừ xu player:");
+    const enteredPwd = window.prompt("Nhập mật khẩu Admin (" + DEV_ACCOUNT_CONFIG.id + ") để thực hiện thao tác Admin:");
     if (enteredPwd === String(DEV_ACCOUNT_CONFIG.password)) {
       setAdminUnlockedState();
       return true;
     }
 
-    log("❌ Sai mật khẩu Admin! Chỉ Admin mới có quyền cộng/trừ xu player.", "err");
+    log("❌ Sai mật khẩu Admin! Chỉ Admin (" + DEV_ACCOUNT_CONFIG.id + ") mới có quyền thực hiện thao tác này.", "err");
     return false;
   }
 
@@ -1370,6 +1381,45 @@
     }
   }
 
+  async function runAdminUnban() {
+    if (!promptAndVerifyAdmin()) return;
+    const targetInp = document.getElementById("admin-target-id");
+    const targetId = ((targetInp && targetInp.value) || s.playerId || "").trim();
+    if (!targetId) return log("Nhập ID player cần gỡ ban trước!", "err");
+
+    clearBanForId(targetId);
+
+    const banModal = document.getElementById("ban-modal");
+    const banModalId = document.getElementById("ban-modal-id");
+    if (banModal && banModal.style.display !== "none" && banModalId && normalizeId(banModalId.textContent) === normalizeId(targetId)) {
+      banModal.style.display = "none";
+    }
+
+    if (SCRIPT_URL) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUnban",
+            adminId: DEV_ACCOUNT_CONFIG.id,
+            adminPassword: String(DEV_ACCOUNT_CONFIG.password),
+            targetPlayerId: targetId
+          })
+        });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          return log("❌ " + ((json && json.error) || "Gỡ ban trên Sheet thất bại."), "err");
+        }
+      } catch (_) {
+        log("⚠️ Đã gỡ ban cục bộ cho " + targetId + ", chưa đồng bộ được lên Sheet.", "warn");
+        return;
+      }
+    }
+
+    log('🔓 Đã gỡ ban thành công cho ID "' + targetId + '" (trên trình duyệt & Google Sheet)!');
+  }
+
   document.getElementById("b-toggle-admin-panel").onclick = function () {
     const panel = document.getElementById("admin-control-panel");
     if (!panel) return;
@@ -1393,6 +1443,10 @@
 
   document.getElementById("b-admin-clear-pen").onclick = function () {
     runAdminAdjust(0, 0, true);
+  };
+
+  document.getElementById("b-admin-unban").onclick = function () {
+    runAdminUnban();
   };
 
   document.getElementById("b-admin-submit").onclick = function () {
